@@ -56,6 +56,7 @@ export function client(base) {
     get: (p, o) => call('GET', p, undefined, o),
     post: (p, b, o) => call('POST', p, b, o),
     patch: (p, b) => call('PATCH', p, b),
+    put: (p, b) => call('PUT', p, b),
     del: (p) => call('DELETE', p),
     upload: (p, buf, o = {}) => call('POST', p, undefined, { raw: buf, headers: { 'Content-Type': 'application/octet-stream', ...(o.headers ?? {}) } }),
     rawFetch: (p, init) => fetch(base + p, init),

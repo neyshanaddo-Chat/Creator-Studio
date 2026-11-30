@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Icon from './Icon.jsx';
 import { Modal, Spinner, ErrorNote } from './ui.jsx';
 import { api, fmtDate, fmtBytes, convertImage, downloadUrl } from '../lib/api.js';
@@ -84,6 +85,8 @@ export default function AssetDetail({ id, onClose, onChanged }) {
               </div>
               <p className="muted small">{cmp.sameFile ? 'Both versions use the same file.' : 'The files differ.'} {cmp.sourceChanged ? 'Editable source data changed.' : ''}</p>
             </div>
+          ) : asset.type === 'design' ? (
+            <div className="stack">{asset.previewUrl && <div className="thumb" style={{ aspectRatio: 'auto', minHeight: 240, borderRadius: 10 }}><img src={asset.previewUrl} alt={asset.name} style={{ objectFit: 'contain', maxHeight: 460 }} /></div>}<Link className="btn primary" to={`/studio/graphic/design/${asset.id}`} onClick={onClose}>Open in Graphic Design</Link></div>
           ) : <MediaPreview asset={asset} />}
           <div className="panel-title" style={{ marginTop: 8 }}>Export</div>
           <ExportPanel asset={asset} />

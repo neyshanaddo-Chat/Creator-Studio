@@ -11,6 +11,7 @@ import Settings from './pages/Settings.jsx';
 import CharacterStudio from './pages/CharacterStudio.jsx';
 import GraphicDesign from './pages/GraphicDesign.jsx';
 import ImageStudio from './pages/ImageStudio.jsx';
+import DesignEditor from './pages/DesignEditor.jsx';
 import WorkspaceHome from './pages/WorkspaceHome.jsx';
 
 export default function App() {
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="/studio/character" element={<CharacterStudio />} />
         <Route path="/studio/character/:characterId" element={<CharacterStudio />} />
         <Route path="/studio/graphic" element={<GraphicDesign />} />
+        <Route path="/studio/graphic/design/:designId" element={<DesignEditor />} />
         <Route path="/studio/image" element={<ImageStudio />} />
         <Route path="/studio/:workspace" element={<WorkspaceHome />} />
         <Route path="*" element={<Navigate to="/" replace />} />

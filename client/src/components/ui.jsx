@@ -53,7 +53,7 @@ export function StatusPill({ status }) {
 export function Thumb({ asset, size, rounded }) {
   const style = { ...(size ? { width: size } : {}), ...(rounded ? { borderRadius: 8 } : {}) };
   const url = asset?.previewUrl;
-  const icon = { audio: 'music', music: 'music', video: 'video', animation: 'video', font: 'graphic', source: 'layers', 'ui-component': 'app', palette: 'styles' }[asset?.type] ?? 'image';
+  const icon = { design: 'graphic', audio: 'music', music: 'music', video: 'video', animation: 'video', font: 'graphic', source: 'layers', 'ui-component': 'app', palette: 'styles' }[asset?.type] ?? 'image';
   return <div className="thumb" style={style}>{url ? <img src={url} alt={asset.name} loading="lazy" /> : <Icon name={icon} size={22} />}</div>;
 }
 

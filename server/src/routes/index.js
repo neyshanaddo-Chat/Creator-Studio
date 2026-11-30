@@ -242,6 +242,37 @@ export function apiRouter(s, { secureCookies }) {
     res.status(202).json(g);
   });
 
+  // ---------- graphic design documents ----------
+  const designBody = { name: { type: 'string', max: 160 }, doc: { type: 'object', required: true, maxBytes: 1_500_000 }, changes: { type: 'string', max: 300 }, preview: { type: 'string', max: 1_400_000 } };
+  r.get('/designs', (req, res) => res.json(s.designs.list(req.user.id, { projectId: req.query.projectId })));
+  r.post('/designs', json, ah(async (req, res) => {
+    const b = validate(req.body, { ...designBody, projectId: { type: 'string', required: true }, name: { type: 'string', required: true, min: 1, max: 160 } });
+    res.status(201).json(await s.designs.create(req.user.id, b));
+  }));
+  r.get('/designs/:id', (req, res) => res.json(s.designs.get(req.user.id, req.params.id)));
+  r.put('/designs/:id', json, ah(async (req, res) => {
+    const b = validate(req.body, designBody);
+    if (b.name) s.assets.update(req.user.id, req.params.id, { name: b.name });
+    res.json(await s.designs.save(req.user.id, req.params.id, b));
+  }));
+  r.get('/designs/:id/render.svg', ah(async (req, res) => {
+    const { svg } = await s.designs.renderSvg(req.user.id, req.params.id, { version: int(req.query.v, 0) || undefined });
+    res.setHeader('Content-Type', 'image/svg+xml');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; img-src data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; sandbox");
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.send(svg);
+  }));
+  r.post('/designs/:id/export', json, ah(async (req, res) => {
+    const b = validate(req.body ?? {}, { format: { type: 'string', enum: ['svg', 'json'] } });
+    res.status(201).json(await s.exports.exportDesign(req.user.id, req.params.id, b));
+  }));
+  r.post('/designs/:id/export-upload', uploadLimiter, raw, ah(async (req, res) => {
+    const format = String(req.query.format ?? '');
+    if (!['png', 'jpeg', 'webp', 'pdf'].includes(format)) throw badRequest('Browser design exports support png, jpeg, webp and pdf.');
+    if (!Buffer.isBuffer(req.body) || !req.body.length) throw badRequest('No file was received.');
+    res.status(201).json(await s.exports.recordDesignUpload(req.user.id, req.params.id, { format, buffer: req.body }));
+  }));
+
   // ---------- generic generation (Image Studio and future workspaces) ----------
   r.post('/generations', genLimiter, json, (req, res) => {
     const u = req.user.id;
