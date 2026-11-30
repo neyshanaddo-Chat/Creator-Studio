@@ -2,6 +2,7 @@ import { badRequest, notFound, now } from '../lib/util.js';
 import { detectFileType } from '../lib/filetypes.js';
 import { imageSize } from '../lib/imagesize.js';
 import { sanitizePhoto, sanitizeLayer, photoPrompt, outputSize, uid } from '../../../shared/photo.js';
+import { brandBrief } from '../../../shared/brand.js';
 
 const safeName = (s) => String(s).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'photo';
 const RENDER_MIME = { png: 'image/png', jpeg: 'image/jpeg', webp: 'image/webp' };
@@ -88,7 +89,7 @@ export function photoService(db, { assets, generations, identities }) {
       const p = prompt.trim();
       if (p.length < 3) throw badRequest('Describe what to generate.');
       const brand = brandId ? identities.brands.get(ownerId, brandId) : null;
-      const brandNote = brand ? ` Brand: ${brand.name}.${brand.visualStyle ? ` Visual style: ${brand.visualStyle}.` : ''}` : '';
+      const brandNote = brand ? ` ${brandBrief(brand, { guidelines: 200 })}` : '';
       const base = { projectId: a.projectId, workspace: 'image', providerId, modelId, subjectType: 'photo-edit', subjectId: a.id };
       const input = { purpose: 'photo-attach', photoId: a.id, kind, layerId: layerId ?? null, prompt: p.slice(0, 300), count: 1, outputType: 'image', tags: ['image', kind === 'edit' ? 'ai-edit' : 'generated'] };
       if (kind === 'layer') {

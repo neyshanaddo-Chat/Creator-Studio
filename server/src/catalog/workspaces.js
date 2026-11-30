@@ -7,6 +7,6 @@ export const WORKSPACES = [
   { id: 'music', name: 'Music Studio', phase: 3, status: 'available', assetTypes: ['music-project', 'music', 'audio'], exportFormats: ['wav', 'stems', 'mid', 'json', 'mp3 (from providers)'] },
   { id: 'video', name: 'Video Studio', phase: 3, status: 'available', assetTypes: ['video-project', 'video', 'animation'], exportFormats: ['mp4', 'webm', 'gif', 'srt', 'storyboard zip', 'json'] },
   { id: 'image', name: 'Image Studio', phase: 3, status: 'available', assetTypes: ['photo-edit', 'image', 'background', 'texture'], exportFormats: ['png', 'jpeg', 'webp', 'json'] },
-  { id: 'marketing', name: 'Marketing Studio', phase: 3, status: 'planned', assetTypes: ['image', 'video', 'template', 'source'], exportFormats: ['png', 'pdf', 'zip'] },
+  { id: 'marketing', name: 'Marketing Studio', phase: 3, status: 'available', assetTypes: ['campaign', 'design', 'image'], exportFormats: ['png', 'jpeg', 'pdf', 'zip bundle', 'ics', 'csv', 'json'] },
 ];
 export const WORKSPACE_IDS = WORKSPACES.map((w) => w.id);

@@ -11,8 +11,9 @@ Phase 1 (shared foundation) and Phase 2 are complete and tested. **Character Des
 and **Website Design** (component-based pages, responsive preview, AI page generation, static HTML
 and React source export) work end to end. In Phase 3, **App Design**, **Music Studio**, **Video
 Studio** and **Image Studio** (non-destructive layers, masks, blend modes, crop and straighten,
-colour grading, AI layers and AI edits, PNG/JPEG/WebP export) are complete. Marketing Studio is
-next and shows its planned workflow.
+colour grading, AI layers and AI edits, PNG/JPEG/WebP export) and **Marketing Studio** (campaign
+briefs, coordinated deliverables built from brand layouts, reusable templates, a content
+calendar and campaign bundles) are complete.
 See [docs/DEVLOG.md](docs/DEVLOG.md).
 
 ## Run it

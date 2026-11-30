@@ -11,7 +11,6 @@ import NeedProject from '../components/NeedProject.jsx';
 /** What each upcoming workspace will do, shown honestly until its editor ships. */
 const PLANS = {
   website: { phase: 2, summary: 'AI-assisted visual website builder with real, editable source.', first: ['Generate a page from a brief and brand', 'Edit components visually', 'Preview desktop, tablet and mobile', 'Edit the code directly', 'Export HTML, CSS and JS source'], exports: 'HTML, CSS, JavaScript, ZIP' },
-  marketing: { phase: 3, summary: 'Coordinated campaigns that produce posters, social posts, landing pages, ads, video and music from one brand.', first: ['Campaign brief from a project and brand', 'Generate coordinated deliverables', 'Reusable campaign templates', 'Content calendar', 'Everything stays linked to the project'], exports: 'PNG, PDF, ZIP bundle' },
 };
 
 export default function WorkspaceHome() {

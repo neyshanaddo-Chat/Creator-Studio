@@ -399,3 +399,50 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13px; }
   .ph-side { position: static; max-height: none; }
 }
 .ph-side .tab { padding-left: 9px; padding-right: 9px; }
+
+/* Marketing Studio */
+.mk-brief { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.mk-kv { border-radius: 8px; overflow: hidden; background: var(--bg-hover); }
+.mk-kv img { width: 100%; display: block; max-height: 240px; object-fit: cover; }
+.mk-checks { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.mk-checks li.warn { color: var(--warn); }
+.mk-checks li.info { color: var(--text-2); }
+.linkish { background: none; border: 0; padding: 0; color: inherit; text-align: left; cursor: pointer; font: inherit; text-decoration: underline dotted; }
+.mk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; align-items: start; }
+.mk-card { display: flex; flex-direction: column; gap: 8px; padding: 10px; transition: box-shadow .3s; }
+.mk-card.flash { box-shadow: 0 0 0 2px var(--accent); }
+.mk-name { font-weight: 600; flex: 1; min-width: 0; }
+.mk-headline { margin: 0; font-weight: 600; font-size: 14px; }
+.mk-preview { border-radius: 6px; overflow: hidden; background: var(--bg-hover); display: flex; align-items: center; justify-content: center; max-height: 300px; min-height: 90px; }
+.mk-preview img { width: 100%; height: 100%; object-fit: contain; display: block; max-height: 300px; }
+.mk-preview.empty { flex-direction: column; gap: 6px; color: var(--text-3); min-height: 120px; max-height: 200px; }
+.pill[style*="--hue"], .mk-swatch { background: hsl(var(--hue) 70% 55% / .18); color: hsl(var(--hue) 70% 62%); }
+.mk-swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; background: hsl(var(--hue) 70% 55%); }
+.mk-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.mk-dow { font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; padding: 0 4px; }
+.mk-day { min-height: 108px; border: 1px solid var(--border); border-radius: 8px; padding: 4px; display: flex; flex-direction: column; gap: 3px; background: var(--bg-elev, transparent); min-width: 0; }
+.mk-day.other { opacity: .45; }
+.mk-day.in { background: var(--accent-soft); }
+.mk-day.today .mk-num { background: var(--accent); color: #fff; border-radius: 99px; padding: 0 6px; }
+.mk-num { font-size: 12px; font-weight: 600; color: var(--text-2); align-self: flex-start; }
+.mk-chip { display: flex; align-items: center; gap: 4px; width: 100%; border: 0; border-radius: 5px; padding: 2px 5px; font-size: 11px; text-align: left; cursor: grab; color: var(--text);
+  background: hsl(var(--hue) 70% 55% / .2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mk-chip .dot { width: 6px; height: 6px; border-radius: 99px; flex: none; background: hsl(var(--hue) 70% 55%); }
+.mk-chip.st-published { opacity: .6; text-decoration: line-through; }
+.mk-chip.st-approved .dot, .mk-chip.st-scheduled .dot { box-shadow: 0 0 0 2px var(--ok); }
+.mk-tray .mk-chip { width: auto; max-width: 240px; }
+.mk-event { font-size: 11px; font-weight: 600; color: var(--warn); display: flex; gap: 2px; align-items: center; overflow: hidden; white-space: nowrap; }
+.mk-x { background: none; border: 0; color: var(--text-3); cursor: pointer; padding: 0 4px; font-size: 14px; line-height: 1; }
+.mk-templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.mk-tpl { position: relative; display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 10px; border-radius: 10px; border: 1px solid var(--border-strong); background: transparent; color: var(--text); cursor: pointer; }
+.mk-tpl.on { border-color: var(--accent); background: var(--accent-soft); }
+.mk-tpl .mk-x { position: absolute; top: 4px; right: 4px; }
+@media (max-width: 900px) {
+  .mk-brief { grid-template-columns: minmax(0, 1fr); }
+  .mk-cal { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+  .mk-day { min-height: 64px; padding: 2px; }
+  .mk-chip { font-size: 0; padding: 3px; justify-content: center; }
+  .mk-chip .dot { width: 8px; height: 8px; }
+  .mk-event { font-size: 0; }
+  .mk-event::first-letter { font-size: 11px; }
+}

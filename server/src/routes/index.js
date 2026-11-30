@@ -434,6 +434,41 @@ export function apiRouter(s, { secureCookies }) {
     res.status(201).json(await s.exports.recordPhotoRender(req.user.id, req.params.id, { format, buffer: req.body }));
   }));
 
+  // ---------- marketing studio (campaigns) ----------
+  const campaignBody = { name: { type: 'string', max: 160 }, campaign: { type: 'object', required: true, maxBytes: 1_500_000 }, changes: { type: 'string', max: 300 } };
+  r.get('/campaigns', (req, res) => res.json(s.campaigns.list(req.user.id, { projectId: req.query.projectId })));
+  r.post('/campaigns', json, ah(async (req, res) => {
+    const b = validate(req.body, { ...campaignBody, projectId: { type: 'string', required: true }, name: { type: 'string', required: true, min: 1, max: 160 } });
+    res.status(201).json(await s.campaigns.create(req.user.id, b));
+  }));
+  r.get('/campaigns/:id', (req, res) => res.json(s.campaigns.get(req.user.id, req.params.id)));
+  r.get('/campaigns/:id/linked', (req, res) => res.json(s.campaigns.linked(req.user.id, req.params.id)));
+  r.put('/campaigns/:id', json, ah(async (req, res) => {
+    const b = validate(req.body, campaignBody);
+    if (b.name) s.assets.update(req.user.id, req.params.id, { name: b.name });
+    res.json(await s.campaigns.save(req.user.id, req.params.id, b));
+  }));
+  r.post('/campaigns/:id/generate', genLimiter, json, (req, res) => {
+    const b = validate(req.body ?? {}, { kind: { type: 'string', required: true, enum: ['plan', 'copy', 'visual'] }, deliverableIds: { type: 'array', of: 'string', max: 200 }, count: { type: 'number', min: 1, max: 20 }, guidance: { type: 'string', max: 2000 }, providerId: { type: 'string' }, modelId: { type: 'string' } });
+    res.status(202).json(s.campaigns.generate(req.user.id, req.params.id, b));
+  });
+  r.post('/campaigns/:id/build', json, ah(async (req, res) => {
+    const b = validate(req.body ?? {}, { deliverableIds: { type: 'array', of: 'string', max: 200 }, rebuild: { type: 'boolean' } });
+    res.status(201).json(await s.campaigns.build(req.user.id, req.params.id, b));
+  }));
+  r.post('/campaigns/:id/export', json, ah(async (req, res) => {
+    const b = validate(req.body ?? {}, { format: { type: 'string', enum: ['bundle', 'json', 'ics', 'csv'] } });
+    res.status(201).json(await s.exports.exportCampaign(req.user.id, req.params.id, b));
+  }));
+  r.post('/campaigns/:id/render-upload', uploadLimiter, raw, ah(async (req, res) => {
+    const format = String(req.query.format ?? '');
+    const deliverableId = String(req.query.deliverableId ?? '');
+    if (!['png', 'jpeg', 'webp', 'pdf'].includes(format)) throw badRequest('Rendered deliverables are png, jpeg, webp or pdf.');
+    if (!/^[\w-]{1,40}$/.test(deliverableId)) throw badRequest('Say which deliverable this render is for.');
+    if (!Buffer.isBuffer(req.body) || !req.body.length) throw badRequest('No file was received.');
+    res.status(201).json(await s.exports.recordCampaignRender(req.user.id, req.params.id, { deliverableId, format, buffer: req.body }));
+  }));
+
   // ---------- generic generation (Image Studio and future workspaces) ----------
   r.post('/generations', genLimiter, json, (req, res) => {
     const u = req.user.id;

@@ -1,9 +1,78 @@
 # Development log
 
-## Milestone 7: Image Studio editing (2026-11-30)
+## Milestone 8: Marketing Studio (2026-11-30)
 
-**Current milestone:** Phase 3. App Design, Music, Video and Image Studio are complete; Marketing
-Studio is next.
+**Current milestone:** Phase 3 is complete. All eight workspaces have working editors.
+
+### Completed features
+
+- Campaigns are assets of type `campaign` (workspace `marketing`) holding a brief (objective, key
+  message, audience, offer, call to action, link, tone, dates), a brand, a key visual, deliverables
+  and milestones as versioned source.
+- 21 deliverable formats across Instagram, Facebook, LinkedIn, X, Pinterest, YouTube, email,
+  display ads (300×250, 728×90, 160×600), print (A4 poster, A5 flyer), web, video, audio,
+  photography and PR. Each deliverable has copy (headline, text, call to action, post text,
+  hashtags), a status (idea to published), a date and time, a layout and notes. X posts are
+  checked against 280 characters.
+- Reusable templates: five built in (product launch, seasonal sale, event, brand awareness, app
+  launch) with deliverables spaced from the start date, plus "Save as reusable template", which
+  stores formats and day offsets in the shared template library.
+- AI: plan deliverables with copy and dates from the brief and brand (text provider), write or
+  rewrite copy for chosen deliverables, and generate a key visual (image provider). Model output
+  is validated; bad output fails with `invalid_output` and changes nothing.
+- Coordinated production: "Build" turns visual deliverables into Graphic Design documents from
+  five campaign layouts (photo above text, bold type, photo beside text, text over photo, plus
+  strip and tower layouts for banners) with the brand's colours, fonts and logo, the key visual
+  and the copy. They stay editable in Graphic Design, and rebuilding adds a version instead of
+  replacing them. Landing pages, videos, songs and photo edits are started in their own
+  workspaces from the brief and copy, or existing assets are linked.
+- Content calendar: month view with campaign range, milestones, channel colours and status,
+  drag to reschedule or unschedule, and a list of unscheduled work.
+- Readiness checks: missing copy, missing assets, unscheduled work, dates outside the campaign,
+  over-long posts.
+- Exports: PNG renders of each design (saved as library images tied to the design version they
+  came from), PDF for print formats, and a ZIP bundle with a printable brief, current PNGs,
+  SVGs, the copy deck, the calendar and linked media (photo, video and music renders, landing
+  page source). Also iCalendar (.ics), CSV copy deck and JSON. Campaigns are in project bundles.
+- Fix found on the way: video and photo prompts printed the brand's visual style as
+  "[object Object]"; all workspaces now use one `brandBrief` helper.
+
+### Files changed
+
+New: `shared/marketing.js`, `shared/brand.js`, `server/src/services/campaigns.js`,
+`server/test/marketing.test.js`, `client/src/pages/MarketingStudio.jsx`, `e2e/marketing.mjs`.
+Changed: app wiring and the `campaign-attach` handler, routes (`/api/campaigns`), exports, file
+types (CSV and iCalendar), workspace catalog, video and photo prompts, App routes, workspace
+placeholder page, styles, e2e server (plan and copy answers), `npm run e2e`.
+
+### Tests performed
+
+- `npm test`: 41 server tests pass (3 new: the campaign model with sanitising, templates and
+  template round trip, calendar grid, checks, plan and copy parsing, every layout for every
+  visual format staying on its canvas, iCalendar folding and CSV; the workflow with plan, copy
+  for one deliverable, key visual, building designs, a landing page, a video and a song, rebuild
+  as a new design version, a refused wrong-kind link, PNG and PDF renders, readiness, ICS, CSV,
+  bundle contents, restore and ownership; no provider and invalid model output).
+- `e2e/marketing.mjs` in Chromium: create from the product launch template with the brand,
+  brief and key visual, AI plan, copy for the Instagram filter only, build all (designs, landing
+  page, video), design previews, rebuild after a copy change (design version 2 with brand
+  colours), render 9 PNGs into the library, calendar drag to reschedule and to unschedule, a
+  milestone, bundle ZIP and ICS contents, save as template and reuse it, open a built design in
+  Graphic Design, restore version 1, phone layout, no console errors.
+
+### Outstanding issues
+
+- Copy and plans have only run against the test double; they need a live check with
+  `ANTHROPIC_API_KEY`.
+- Publishing to social networks is not connected: "Published" is a status the team sets.
+- Bundles embed the key visual in every SVG, so they can be large when it is a big photo.
+
+### Next actions
+
+1. Phase 4: advanced capabilities, starting with live provider checks once keys are supplied.
+
+
+## Milestone 7: Image Studio editing (2026-11-30)
 
 ### Completed features
 
@@ -73,8 +142,7 @@ icons, styles, `npm run e2e`.
 
 ### Next actions
 
-1. Marketing Studio.
-2. Live-test all providers once keys are supplied.
+1. Marketing Studio (done in Milestone 8).
 
 
 ## Milestone 6: Video Studio (2026-11-30)

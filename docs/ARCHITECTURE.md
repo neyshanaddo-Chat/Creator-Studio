@@ -30,6 +30,7 @@ Every module has one job, and workspaces never talk to providers or storage dire
 | Music | `shared/music.js`, `services/music.js`, `client/src/lib/musicEngine.js`, `providers/elevenlabs.js` | Songs as versioned assets (tracks, patterns, sections, mix), music-theory pattern generator, MIDI export, Web Audio playback and offline rendering (WAV, stems), ElevenLabs music, sound effects and voice |
 | Video | `shared/video.js`, `services/videos.js`, `client/src/lib/videoEngine.js`, `client/src/lib/media/`, `providers/runway.js` | Storyboards, timeline clips, text overlays and audio as versioned assets; storyboard, frame, clip and voiceover generation; one canvas renderer for preview and export; MP4, WebM and GIF encoding in the browser; storyboard ZIP and SRT |
 | Image | `shared/photo.js`, `services/photos.js`, `lib/imagesize.js`, `client/src/lib/photoEngine.js` | Non-destructive photo edits as versioned assets: layers, masks, blend modes, crop, colour; AI layers and AI edits; one canvas renderer for preview and PNG/JPEG/WebP export |
+| Marketing | `shared/marketing.js`, `shared/brand.js`, `services/campaigns.js` | Campaigns as versioned assets: brief, deliverables, schedule; plan, copy and key visual generation; campaign layouts built as Graphic Design documents; linked work in other workspaces; calendar, bundle, ICS and CSV exports |
 | HTTP | `routes/index.js`, `lib/http.js` | Validation, rate limits, CSRF header, security headers, error mapping |
 
 ## Key decisions and trade-offs
@@ -73,6 +74,14 @@ no server-side ffmpeg dependency and no third-party media library. The server va
 content and keeps MP4 and WebM renders as versions of a linked `video` asset. A server render
 worker is the upgrade path for very long or high-resolution films.
 
+**A campaign is a hub, not a copy.** Marketing Studio does not have its own canvas. Visual
+deliverables are built as ordinary Graphic Design documents with brand roles, and landing pages,
+videos, songs and photo edits are ordinary assets of those workspaces, so each is edited with
+the full editor for its medium and appears in the shared library. The campaign stores links,
+copy and schedule; rebuilding a design adds a version, and restoring a campaign never deletes
+work it created. PNG renders record the design version they came from so a bundle never ships a
+stale image.
+
 **Photo edits never touch the photo.** An edit stores references to library images plus layer
 transforms, masks (strokes, shapes and a fade, in each layer's own coordinates), crop and colour
 settings. The browser composites it with canvas filters and blend modes and applies the global
@@ -107,6 +116,7 @@ The assistant will use the same REST endpoints the UI uses. The main ones:
 | Music | `GET/POST /api/music`, `GET/PUT /:id`, `POST /:id/generate` (kind music, sfx or voice; brief, durationSec, instrumental, voiceId), `POST /:id/export` (mid with optional trackId, json), `POST /:id/render-upload?format=wav|stems` |
 | Videos | `GET/POST /api/videos`, `GET/PUT /:id`, `POST /:id/generate` (kind storyboard, frame, clip or voice; sceneId, brief, sceneCount, seconds, durationSec, voiceId), `POST /:id/export` (json, srt, storyboard), `POST /:id/render-upload?format=mp4|webm|gif` |
 | Photo edits | `GET/POST /api/photos` (photo or fromAssetId), `GET /api/photos/image-size/:assetId`, `GET/PUT /:id`, `POST /:id/generate` (kind layer or edit; layerId, prompt, brandId), `POST /:id/export` (json), `POST /:id/render-upload?format=png|jpeg|webp` |
+| Campaigns | `GET/POST /api/campaigns`, `GET/PUT /:id`, `GET /:id/linked`, `POST /:id/generate` (kind plan, copy or visual; deliverableIds, count, guidance), `POST /:id/build` (deliverableIds, rebuild), `POST /:id/export` (bundle, json, ics, csv), `POST /:id/render-upload?format=png|jpeg|webp|pdf&deliverableId=` |
 | Libraries | `/api/styles` (+ `/resolve`), `/api/palettes`, `/api/templates`, `/api/catalog` |
 | Generation | `POST /api/generations`, `GET /api/generations`, `GET /:id`, `POST /:id/retry`, `POST /:id/cancel`, `GET /api/providers` |
 

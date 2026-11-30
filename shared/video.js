@@ -11,6 +11,8 @@
  * Times are seconds.
  */
 
+import { brandBrief } from './brand.js';
+
 export const ASPECTS = {
   '16:9': { w: 1920, h: 1080, label: 'Landscape 16:9', image: 'landscape', video: '16:9' },
   '9:16': { w: 1080, h: 1920, label: 'Vertical 9:16', image: 'portrait', video: '9:16' },
@@ -262,7 +264,7 @@ export function storyboardPrompt({ brief, name, aspect, seconds, sceneCount, bra
     `Write a shot-by-shot storyboard for a video called "${name}".`,
     `Brief: ${brief || 'none given'}`,
     `Format: ${ASPECTS[aspect]?.label ?? aspect}, about ${seconds} seconds in total, ${sceneCount} scenes.`,
-    brand ? `Brand: ${brand.name}${brand.visualStyle ? `. Visual style: ${String(brand.visualStyle).slice(0, 300)}` : ''}${brand.guidelines ? `. Guidelines: ${String(brand.guidelines).slice(0, 500)}` : ''}` : '',
+    brandBrief(brand),
     existing?.length ? `Existing scenes to improve on: ${existing.map((s) => `${s.title}: ${s.description}`).join(' | ').slice(0, 1500)}` : '',
     'Answer with JSON only, no prose and no code fences, in this shape:',
     '{"scenes":[{"title":"short scene title","description":"what the camera sees, as a visual prompt for an image or video model: subject, setting, lighting, mood","shot":"one of ' + Object.keys(SHOTS).join('|') + '","camera":"one of ' + Object.keys(CAMERAS).join('|') + '","duration":seconds,"voiceover":"narration for this scene or empty"}]}',
