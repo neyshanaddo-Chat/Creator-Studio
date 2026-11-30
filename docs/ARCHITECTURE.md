@@ -50,7 +50,7 @@ is the next step when volume grows.
 **Character consistency.** The identity (appearance, each garment, equipment, colours and
 locked anchors) is compiled in a fixed order into every prompt; only style and framing change.
 Approved and reference images are sent as image inputs when the provider supports editing
-(OpenAI `gpt-image-1`), which switches the task to `image-edit` automatically.
+(OpenAI GPT-Image-2.5 / 2.6 Sunburst), which switches the task to `image-edit` automatically.
 
 **No fabricated output.** If no provider supports a task or none is configured, the request
 is stored as failed with `provider_not_configured` and the setting needed to activate it.
