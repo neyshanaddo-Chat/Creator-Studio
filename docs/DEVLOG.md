@@ -1,8 +1,77 @@
 # Development log
 
+## Milestone 5: Music Studio (2026-11-30)
+
+**Current milestone:** Phase 3. App Design and Music Studio are complete; Video Studio is next.
+
+### Completed features
+
+- Songs are assets of type `music-project` (workspace `music`) holding genre, mood, tempo, key,
+  scale, time signature (4/4, 3/4, 6/8), energy, swing, brief, tracks, sections and a master bus
+  as versioned source. Saving, generating and restoring each add a version.
+- Editable components, distinct from complete tracks: drum tracks (8 lanes, 4 kits), instrument
+  tracks (13 synthesised instruments: bass, sub, 808, reese, piano, electric piano, organ, pad,
+  strings, brass, pluck, lead, bell) and audio tracks (any WAV, MP3, FLAC or OGG from the library).
+- Compose: 20 genres with tempo ranges, scales, drum styles, bass styles, chord voicings, lead
+  sounds and swing. A music-theory generator (not AI) writes drums, bass, chords and melody and an
+  Intro, Verse, Chorus, Bridge, Chorus, Outro structure. "New pattern" adds another pattern for
+  one part and keeps the old one.
+- Editor: arrangement grid (choose the pattern each track plays in each section), add, duplicate,
+  reorder and resize sections, step sequencer and piano roll (scale-only rows, note length,
+  accents), pattern copy and length, undo and redo, playback of the song or one section with a
+  playhead and loop, edits heard while playing.
+- Mixing and mastering: per track volume, pan, filter cutoff, reverb and delay sends, mute and
+  solo; per-section volume automation; master volume, bus compressor and limiter.
+- Generation (ElevenLabs, verified against the API reference on 2026-11-30): complete tracks from
+  the song's settings and brief (`/v1/music`, 3 to 600 seconds, instrumental option), sound effects
+  (`/v1/sound-generation`, 0.5 to 30 seconds) and voiceovers (`/v1/text-to-speech`). Results are
+  MP3 files saved to the library and added to the song as audio tracks in a new version. Without
+  `ELEVENLABS_API_KEY` the request is stored as failed with `provider_not_configured`.
+- Exports: WAV mixdown (44.1 kHz stereo, rendered in the browser with the same engine; also saved
+  as a version of a linked "Song (mix)" music asset), stems (ZIP with one WAV per unmuted track),
+  MIDI of all pattern tracks or one track (format 1, tempo, time signature, drums on channel 10)
+  and editable JSON. Songs are included in project bundles as MIDI.
+
+### Files changed
+
+New: `shared/music.js`, `server/src/services/music.js`, `server/src/providers/elevenlabs.js`,
+`server/test/music.test.js`, `client/src/lib/musicEngine.js`, `client/src/pages/MusicStudio.jsx`,
+`e2e/music.mjs`.
+Changed: app wiring and generation handler, provider registry and base, generations (provider
+options, longer timeouts for music, audio outputs), routes (`/api/music`), exports, asset types,
+workspace catalog, test helpers (audio from the test double), App routes, workspace placeholder
+page, styles, `.env.example`, `npm run e2e`.
+
+### Tests performed
+
+- `npm test`: 31 server tests pass (3 new: song model, composition in every genre, MIDI bytes and
+  the prompt; the workflow with create, save, three generation kinds, exports, WAV and stems
+  uploads with type checks, the linked mix asset and restore; no-provider handling and ownership).
+- `e2e/music.mjs` in Chromium: compose a house song, play and stop, add a note in the piano roll and
+  undo, generate a new melody pattern, section automation, add a real WAV from the library, save
+  a version, generate a complete track with the test double, render and inspect the WAV mixdown
+  (non-silent), stems ZIP and MIDI, mixdown appears in the library, restore version 1, phone
+  layout without sideways scroll, no console errors.
+- All earlier browser checks still pass.
+
+### Outstanding issues
+
+- ElevenLabs has only run against the test double; it needs a live check with `ELEVENLABS_API_KEY`.
+- MP3 and FLAC export of your own mix need an encoder that is not built in; WAV is offered, and
+  generated tracks arrive as MP3.
+- Instruments are synthesised, not sampled, so they sound like a sketchpad rather than a finished
+  production. Automation is per section, not a drawn curve. Audio clips cannot be trimmed yet.
+- Generated tracks cannot be split into stems; ElevenLabs returns one mixed file.
+
+### Next actions
+
+1. Video Studio, then Image and Marketing studios.
+2. Live-test all providers once keys are supplied.
+
+
 ## Milestone 4: App Design (2026-11-30)
 
-**Current milestone:** Phase 3 started. App Design is complete; Music Studio is next.
+**Current milestone:** Phase 3. App Design is complete.
 
 ### Completed features
 

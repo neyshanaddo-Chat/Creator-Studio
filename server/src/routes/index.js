@@ -334,6 +334,34 @@ export function apiRouter(s, { secureCookies }) {
     res.status(201).json(await s.exports.exportAppDesign(req.user.id, req.params.id, b));
   }));
 
+  // ---------- music studio ----------
+  const songBody = { name: { type: 'string', max: 160 }, song: { type: 'object', required: true, maxBytes: 1_500_000 }, changes: { type: 'string', max: 300 } };
+  r.get('/music', (req, res) => res.json(s.music.list(req.user.id, { projectId: req.query.projectId })));
+  r.post('/music', json, ah(async (req, res) => {
+    const b = validate(req.body, { ...songBody, projectId: { type: 'string', required: true }, name: { type: 'string', required: true, min: 1, max: 160 } });
+    res.status(201).json(await s.music.create(req.user.id, b));
+  }));
+  r.get('/music/:id', (req, res) => res.json(s.music.get(req.user.id, req.params.id)));
+  r.put('/music/:id', json, ah(async (req, res) => {
+    const b = validate(req.body, songBody);
+    if (b.name) s.assets.update(req.user.id, req.params.id, { name: b.name });
+    res.json(await s.music.save(req.user.id, req.params.id, b));
+  }));
+  r.post('/music/:id/generate', genLimiter, json, (req, res) => {
+    const b = validate(req.body ?? {}, { kind: { type: 'string', enum: ['music', 'sfx', 'voice'] }, brief: { type: 'string', max: 4000 }, durationSec: { type: 'number', min: 0.5, max: 600 }, instrumental: { type: 'boolean' }, voiceId: { type: 'string', max: 64 }, providerId: { type: 'string' }, modelId: { type: 'string' } });
+    res.status(202).json(s.music.generate(req.user.id, req.params.id, b));
+  });
+  r.post('/music/:id/export', json, ah(async (req, res) => {
+    const b = validate(req.body ?? {}, { format: { type: 'string', enum: ['mid', 'json'] }, trackId: { type: 'string' } });
+    res.status(201).json(await s.exports.exportMusic(req.user.id, req.params.id, b));
+  }));
+  r.post('/music/:id/render-upload', uploadLimiter, raw, ah(async (req, res) => {
+    const format = String(req.query.format ?? '');
+    if (!['wav', 'stems'].includes(format)) throw badRequest('Rendered music uploads are wav or stems.');
+    if (!Buffer.isBuffer(req.body) || !req.body.length) throw badRequest('No file was received.');
+    res.status(201).json(await s.exports.recordMusicRender(req.user.id, req.params.id, { format, buffer: req.body }));
+  }));
+
   // ---------- generic generation (Image Studio and future workspaces) ----------
   r.post('/generations', genLimiter, json, (req, res) => {
     const u = req.user.id;

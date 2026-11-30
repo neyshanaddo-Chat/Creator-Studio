@@ -27,6 +27,7 @@ Every module has one job, and workspaces never talk to providers or storage dire
 | Graphic design | `shared/design.js`, `services/designs.js`, `lib/pdf.js` | Layered design documents stored as versioned assets, one renderer for editor and export, PDF wrapping |
 | Website design | `shared/website.js`, `services/websites.js` | Component library, site documents as versioned assets, page generation, HTML and React source export |
 | App design | `shared/appdesign.js`, `services/appDesigns.js` | Component library with constraints, screens and reusable components as versioned assets, prototype links, flow graph, accessibility audit, screen generation, HTML/React/tokens export |
+| Music | `shared/music.js`, `services/music.js`, `client/src/lib/musicEngine.js`, `providers/elevenlabs.js` | Songs as versioned assets (tracks, patterns, sections, mix), music-theory pattern generator, MIDI export, Web Audio playback and offline rendering (WAV, stems), ElevenLabs music, sound effects and voice |
 | HTTP | `routes/index.js`, `lib/http.js` | Validation, rate limits, CSRF header, security headers, error mapping |
 
 ## Key decisions and trade-offs
@@ -53,6 +54,15 @@ Approved and reference images are sent as image inputs when the provider support
 **No fabricated output.** If no provider supports a task or none is configured, the request
 is stored as failed with `provider_not_configured` and the setting needed to activate it.
 
+**Music is rendered in the browser.** Songs are structured documents (tracks of note patterns,
+sections that choose a pattern and a level per track, a master bus). The same engine plays them
+in real time and renders them offline with Web Audio, so the WAV mixdown and stems match what
+was heard. The server validates and stores renders, and keeps the mixdown as a version of a
+linked `music` asset so other workspaces can use it. MIDI is written on the server from the
+same document. Pattern generation is deterministic music theory (scales, progressions, genre
+rhythms), not AI. Complete tracks, sound effects and voiceovers come from audio providers and are
+added as audio tracks; they are finished recordings, not editable parts.
+
 ## Security
 
 - Sessions: random 256-bit tokens, stored hashed, `HttpOnly`, `SameSite=Lax`, `Secure` in production.
@@ -77,6 +87,7 @@ The assistant will use the same REST endpoints the UI uses. The main ones:
 | Designs | `GET/POST /api/designs`, `GET/PUT /:id`, `GET /:id/render.svg`, `POST /:id/export` (svg, json), `POST /:id/export-upload?format=png|jpeg|webp|pdf` |
 | Websites | `GET/POST /api/websites`, `GET/PUT /:id`, `GET /:id/pages/:path` (sandboxed preview), `POST /:id/generate` (brief, pageId), `POST /:id/export` (zip, react, json) |
 | App designs | `GET/POST /api/app-designs`, `GET/PUT /:id`, `GET /:id/audit`, `GET /:id/screens/:screenId` (sandboxed preview), `POST /:id/generate` (brief, screenId), `POST /:id/export` (zip, react, tokens, json) |
+| Music | `GET/POST /api/music`, `GET/PUT /:id`, `POST /:id/generate` (kind music, sfx or voice; brief, durationSec, instrumental, voiceId), `POST /:id/export` (mid with optional trackId, json), `POST /:id/render-upload?format=wav|stems` |
 | Libraries | `/api/styles` (+ `/resolve`), `/api/palettes`, `/api/templates`, `/api/catalog` |
 | Generation | `POST /api/generations`, `GET /api/generations`, `GET /:id`, `POST /:id/retry`, `POST /:id/cancel`, `GET /api/providers` |
 

@@ -11,7 +11,7 @@ const safeName = (s) => String(s).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/
  * ZIP bundles. Raster format conversion (PNG to JPEG/WebP) runs in the browser and is uploaded
  * back through recordUpload so it appears in export history.
  */
-export function exportService(db, { assets, identities, projects, library, storage, versions, designs, websites, appDesigns }) {
+export function exportService(db, { assets, identities, projects, library, storage, versions, designs, websites, appDesigns, music }) {
   const record = async (ownerId, { projectId, subjectType, subjectId, format, buffer, name }) => {
     const { file } = await assets.storeFile(ownerId, buffer, name);
     const id = newId('exp');
@@ -138,6 +138,18 @@ export function exportService(db, { assets, identities, projects, library, stora
       return record(ownerId, { projectId: a.projectId, subjectType: 'app-design', subjectId: a.id, format, buffer, name });
     },
 
+    /** Music exports: MIDI and JSON from the server; WAV mixdowns and stems rendered in the browser. */
+    async exportMusic(ownerId, songId, { format = 'mid', trackId } = {}) {
+      const a = music.get(ownerId, songId);
+      const { name, buffer } = music.exportFiles(ownerId, songId, { format, trackId });
+      return record(ownerId, { projectId: a.projectId, subjectType: 'music-project', subjectId: a.id, format, buffer, name });
+    },
+    async recordMusicRender(ownerId, songId, { format, buffer }) {
+      const { name, mixAssetId } = await music.recordRender(ownerId, songId, { format, buffer });
+      const a = music.get(ownerId, songId);
+      return { ...(await record(ownerId, { projectId: a.projectId, subjectType: 'music-project', subjectId: a.id, format, buffer, name })), mixAssetId };
+    },
+
     /** Full project bundle: metadata, identities, and every asset's current file and source. */
     async exportProject(ownerId, projectId) {
       const p = projects.require(ownerId, projectId);
@@ -168,6 +180,10 @@ export function exportService(db, { assets, identities, projects, library, stora
       for (const a of list.filter((x) => x.type === 'app-design')) {
         const { buffer } = await appDesigns.exportFiles(ownerId, a.id, { format: 'zip' });
         entries.push({ name: `${base}/apps/${safeName(a.name)}-${a.id}-prototype.zip`, data: buffer });
+      }
+      for (const a of list.filter((x) => x.type === 'music-project')) {
+        const { buffer } = music.exportFiles(ownerId, a.id, { format: 'mid' });
+        entries.push({ name: `${base}/music/${safeName(a.name)}-${a.id}.mid`, data: buffer });
       }
       for (const ch of chars) {
         const { sheet } = await characterBundle(ownerId, ch);

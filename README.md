@@ -35,14 +35,15 @@ that names the missing setting. Add any of these to `.env` and restart:
 |---|---|---|
 | `OPENAI_API_KEY` | OpenAI Images (`gpt-image-1`) | Text-to-image and reference-image editing (used for character consistency) |
 | `STABILITY_API_KEY` | Stability AI (Stable Image Core / Ultra) | Text-to-image |
-| `ANTHROPIC_API_KEY` | Anthropic Claude | Drafting character personality and history; generating website pages |
+| `ANTHROPIC_API_KEY` | Anthropic Claude | Drafting character personality and history; generating website pages and app screens |
+| `ELEVENLABS_API_KEY` (+ `ELEVENLABS_VOICE_ID` for voiceovers) | ElevenLabs | Complete music tracks, sound effects and voiceovers in Music Studio |
 
 Keys stay on the server and are never sent to the browser.
 
 ## Tests
 
 ```bash
-npm test                    # 24 server integration tests (auth, ownership, projects, assets,
+npm test                    # 31 server integration tests (auth, ownership, projects, assets,
                             # versions, identities, styles, generations, exports, persistence)
 npm run e2e:servers &       # then, in another shell:
 npm run e2e                 # browser workflow checks with Playwright
