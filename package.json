@@ -1,0 +1,14 @@
+{
+  "name": "creative-studio",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Unified AI-powered creative production environment",
+  "workspaces": ["server", "client"],
+  "scripts": {
+    "dev": "npm run dev --workspace server & npm run dev --workspace client",
+    "build": "npm run build --workspace client",
+    "start": "npm start --workspace server",
+    "test": "npm test --workspace server"
+  },
+  "engines": { "node": ">=22.13" }
+}
