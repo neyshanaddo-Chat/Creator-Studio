@@ -1,0 +1,38 @@
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { useApp } from './lib/store.jsx';
+import Layout from './components/Layout.jsx';
+import Login from './pages/Login.jsx';
+import Dashboard from './pages/Dashboard.jsx';
+import Projects from './pages/Projects.jsx';
+import ProjectDetail from './pages/ProjectDetail.jsx';
+import AssetLibrary from './pages/AssetLibrary.jsx';
+import StyleLibrary from './pages/StyleLibrary.jsx';
+import Settings from './pages/Settings.jsx';
+import CharacterStudio from './pages/CharacterStudio.jsx';
+import GraphicDesign from './pages/GraphicDesign.jsx';
+import ImageStudio from './pages/ImageStudio.jsx';
+import WorkspaceHome from './pages/WorkspaceHome.jsx';
+
+export default function App() {
+  const { user } = useApp();
+  if (user === undefined) return <div className="auth-wrap"><div className="spinner" /></div>;
+  if (!user) return <Login />;
+  return (
+    <Layout>
+      <Routes>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/projects" element={<Projects />} />
+        <Route path="/projects/:id" element={<ProjectDetail />} />
+        <Route path="/assets" element={<AssetLibrary />} />
+        <Route path="/styles" element={<StyleLibrary />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/studio/character" element={<CharacterStudio />} />
+        <Route path="/studio/character/:characterId" element={<CharacterStudio />} />
+        <Route path="/studio/graphic" element={<GraphicDesign />} />
+        <Route path="/studio/image" element={<ImageStudio />} />
+        <Route path="/studio/:workspace" element={<WorkspaceHome />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Layout>
+  );
+}

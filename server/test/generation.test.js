@@ -61,7 +61,7 @@ test('character workflow: create, customise, select style, generate, save identi
   // Prompt compiles identity + style + palette deterministically
   const prompt = (await c.post(`/api/characters/${ch.id}/prompt`, {})).data;
   assert.match(prompt.prompt, /Kai Ember/);
-  assert.match(prompt.prompt, /#111111 cotton oversized hoodie/);
+  assert.match(prompt.prompt, /black \(#111111\) cotton oversized hoodie/);
   assert.match(prompt.prompt, /yellow sneakers/);
   assert.match(prompt.prompt, /Modern clean/);
   assert.match(prompt.prompt, /primary #0b0b0b/);

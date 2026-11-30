@@ -1,6 +1,28 @@
 import { PRESENTATIONS } from '../catalog/character.js';
 
 const clean = (s) => String(s ?? '').trim();
+
+const NAMED = {
+  black: '#0d0d0d', charcoal: '#36393f', 'dark grey': '#555555', grey: '#8a8a8a', silver: '#c0c6cc', white: '#f7f7f7', cream: '#f3e9d2',
+  beige: '#d8c3a5', sand: '#c2b280', tan: '#b5895b', brown: '#6b4423', 'dark brown': '#3b2a1e', rust: '#b7410e', 'burnt orange': '#cc5500',
+  orange: '#ff7a1a', gold: '#d4af37', yellow: '#ffd400', olive: '#4b5320', 'army green': '#5b6236', green: '#2e8b57', 'acid green': '#a6ff00',
+  teal: '#008080', 'ice blue': '#9fd8ef', 'electric blue': '#00a3ff', blue: '#1f5fbf', navy: '#14213d', purple: '#5b2a86', magenta: '#ff1fa6',
+  pink: '#f4a6c0', crimson: '#b0172b', red: '#d62828', maroon: '#5c1a1b', gunmetal: '#53565a', bronze: '#8c6239',
+};
+/** Nearest human colour name for a HEX value, so prompts and sheets read naturally. */
+export function colourName(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex ?? '')) return '';
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [r, g, b] = rgb(hex);
+  let best = '', dist = Infinity;
+  for (const [name, h] of Object.entries(NAMED)) {
+    const [r2, g2, b2] = rgb(h);
+    const d = 2 * (r - r2) ** 2 + 4 * (g - g2) ** 2 + 3 * (b - b2) ** 2;
+    if (d < dist) { dist = d; best = name; }
+  }
+  return best;
+}
+const colourPhrase = (hex, forPrompt) => (hex ? (forPrompt ? `${colourName(hex)} (${hex})` : colourName(hex)) : '');
 const join = (parts, sep = ', ') => parts.map(clean).filter(Boolean).join(sep);
 
 /** Describes a palette as role: hex pairs so providers keep exact colours. */
@@ -23,7 +45,7 @@ export function describeStyle(resolved) {
 }
 
 /** The character's fixed identity, in a stable order so regenerations stay recognisable. */
-export function identityAnchors(ch) {
+export function identityAnchors(ch, { forPrompt = true } = {}) {
   const a = ch.appearance ?? {};
   const markings = (a.markings ?? []).join(', ');
   const mods = (a.modifications ?? []).join(', ');
@@ -32,8 +54,8 @@ export function identityAnchors(ch) {
     a.skin, a.faceShape && `${a.faceShape} face`, a.hairStyle && `${a.hairColour ?? ''} ${a.hairStyle} hair`.trim(),
     a.eyes && `${a.eyes} eyes`, markings, mods, a.notes,
   ].filter(Boolean);
-  const outfit = (ch.clothing ?? []).map((g) => join([g.colour && `${g.colourName || g.colour}`, g.material, g.item, g.details && `(${g.details})`], ' '));
-  const gear = (ch.equipment ?? []).map((e) => join([e.colour && `${e.colourName || e.colour}`, e.material, e.item, e.attachments && `with ${e.attachments}`, e.details && `(${e.details})`], ' '));
+  const outfit = (ch.clothing ?? []).map((g) => join([colourPhrase(g.colour, forPrompt), g.material, g.item, g.details && `(${g.details})`], ' '));
+  const gear = (ch.equipment ?? []).map((e) => join([colourPhrase(e.colour, forPrompt), e.material, e.item, e.attachments && `with ${e.attachments}`, e.details && `(${e.details})`], ' '));
   return { body: anchors, outfit, gear, locked: ch.lockedFeatures ?? [] };
 }
 

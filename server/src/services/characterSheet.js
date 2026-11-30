@@ -15,7 +15,7 @@ export function renderCharacterSheet(ch, { styleName, palette, artwork } = {}) {
   const ink = '#f2f3f5';
   const muted = '#9aa0aa';
   const accent = SAFE_HEX(c.accent, '#ff6a13');
-  const { body, outfit, gear, locked } = identityAnchors(ch);
+  const { body, outfit, gear, locked } = identityAnchors(ch, { forPrompt: false });
   const pres = PRESENTATIONS.find((p) => p.id === ch.presentation?.layout)?.name ?? 'Full-body hero';
   const W = 1200, H = 1500;
 

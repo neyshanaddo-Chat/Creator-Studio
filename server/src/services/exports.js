@@ -26,7 +26,9 @@ export function exportService(db, { assets, identities, projects, library, stora
     if (hero?.current?.file && hero.current.file.mime.startsWith('image/') && hero.current.file.size < 3_000_000) {
       artwork = await assets.readCurrentBuffer(ownerId, hero.id);
     }
-    const sheet = renderCharacterSheet(ch, { styleName: style?.name, palette: ch.palette, artwork });
+    let palette = ch.palette;
+    if (!palette?.colors && palette?.paletteId) { try { palette = library.palettes.get(ownerId, palette.paletteId); } catch { /* palette deleted */ } }
+    const sheet = renderCharacterSheet(ch, { styleName: style?.name, palette, artwork });
     const identity = {
       format: 'creative-studio.character', schemaVersion: 1, exportedAt: now(),
       character: Object.fromEntries(Object.entries(ch).filter(([k]) => !['assets', 'ownerId'].includes(k))),
