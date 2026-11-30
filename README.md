@@ -7,7 +7,8 @@ set of creative identities, style library and AI provider layer.
 ## Status
 
 Phase 1 (shared foundation) is complete and tested. Phase 2 has started: **Character Design**
-works end to end. Graphic Design has brand identities; Image Studio has image generation.
+and **Graphic Design** (layered canvas with brand identities and PNG, JPEG, WebP, PDF, SVG exports)
+work end to end. Image Studio has image generation.
 The other workspaces show their planned workflow and already store files in the shared library.
 See [docs/DEVLOG.md](docs/DEVLOG.md).
 
@@ -40,7 +41,7 @@ Keys stay on the server and are never sent to the browser.
 ## Tests
 
 ```bash
-npm test                    # 17 server integration tests (auth, ownership, projects, assets,
+npm test                    # 20 server integration tests (auth, ownership, projects, assets,
                             # versions, identities, styles, generations, exports, persistence)
 npm run e2e:servers &       # then, in another shell:
 npm run e2e                 # browser workflow checks with Playwright
@@ -51,6 +52,7 @@ npm run e2e                 # browser workflow checks with Playwright
 ```
 server/   Express API, SQLite schema, services, provider adapters, tests
 client/   React + Vite app (dashboard, workspaces, libraries, settings)
+shared/   Code used by both server and client (design document model and renderer)
 e2e/      Browser workflow scripts and their test server
 docs/     Assessment, architecture and development log
 ```

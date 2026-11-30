@@ -38,6 +38,7 @@ export const api = {
   get: (p, q) => request('GET', p + qs(q)),
   post: (p, body) => request('POST', p, { body }),
   patch: (p, body) => request('PATCH', p, { body }),
+  put: (p, body) => request('PUT', p, { body }),
   del: (p) => request('DELETE', p),
   upload: (p, file, q) => request('POST', p + qs(q), { raw: file }),
   qs,

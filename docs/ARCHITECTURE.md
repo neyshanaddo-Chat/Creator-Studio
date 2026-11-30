@@ -24,6 +24,7 @@ Every module has one job, and workspaces never talk to providers or storage dire
 | AI providers | `providers/` | Capability profiles, capability-based selection, normalised errors |
 | Generation orchestration | `services/generations.js` | Background queue, status tracking, timeouts, retries, cost recording, recovery after restart |
 | Exports | `services/exports.js`, `lib/zip.js`, `services/characterSheet.js` | Originals, JSON, SVG dossiers, ZIP bundles, export history |
+| Graphic design | `shared/design.js`, `services/designs.js`, `lib/pdf.js` | Layered design documents stored as versioned assets, one renderer for editor and export, PDF wrapping |
 | HTTP | `routes/index.js`, `lib/http.js` | Validation, rate limits, CSRF header, security headers, error mapping |
 
 ## Key decisions and trade-offs
@@ -71,6 +72,7 @@ The assistant will use the same REST endpoints the UI uses. The main ones:
 | Assets | `GET /api/assets?projectId&type&workspace&tag&favorite&approved&q`, `POST /api/assets/upload`, `POST /api/assets` (structured source), `PATCH /:id`, `POST /:id/versions`, `POST /:id/versions/:n/restore`, `GET /:id/compare`, `POST /:id/duplicate`, `GET /:id/file`, `POST /:id/export` |
 | Characters | `GET/POST /api/characters`, `GET/PATCH /:id` (`saveVersion: true` snapshots), `POST /:id/generate`, `POST /:id/prompt`, `POST /:id/write`, `POST /:id/assets`, `POST /:id/duplicate`, versions, `GET /:id/sheet.svg`, `POST /:id/export` |
 | Brands | Same shape as characters (without generate) |
+| Designs | `GET/POST /api/designs`, `GET/PUT /:id`, `GET /:id/render.svg`, `POST /:id/export` (svg, json), `POST /:id/export-upload?format=png|jpeg|webp|pdf` |
 | Libraries | `/api/styles` (+ `/resolve`), `/api/palettes`, `/api/templates`, `/api/catalog` |
 | Generation | `POST /api/generations`, `GET /api/generations`, `GET /:id`, `POST /:id/retry`, `POST /:id/cancel`, `GET /api/providers` |
 

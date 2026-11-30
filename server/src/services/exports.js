@@ -1,6 +1,7 @@
 import { newId, now, notFound, badRequest } from '../lib/util.js';
 import { createZip } from '../lib/zip.js';
 import { renderCharacterSheet } from './characterSheet.js';
+import { jpegToPdf } from '../lib/pdf.js';
 
 const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'application/json': 'json', 'application/zip': 'zip', 'audio/wav': 'wav', 'audio/mpeg': 'mp3', 'audio/flac': 'flac', 'audio/midi': 'mid', 'video/mp4': 'mp4', 'video/webm': 'webm', 'application/pdf': 'pdf' };
 const safeName = (s) => String(s).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'export';
@@ -10,7 +11,7 @@ const safeName = (s) => String(s).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/
  * ZIP bundles. Raster format conversion (PNG to JPEG/WebP) runs in the browser and is uploaded
  * back through recordUpload so it appears in export history.
  */
-export function exportService(db, { assets, identities, projects, library, storage, versions }) {
+export function exportService(db, { assets, identities, projects, library, storage, versions, designs }) {
   const record = async (ownerId, { projectId, subjectType, subjectId, format, buffer, name }) => {
     const { file } = await assets.storeFile(ownerId, buffer, name);
     const id = newId('exp');
@@ -100,6 +101,29 @@ export function exportService(db, { assets, identities, projects, library, stora
       return record(ownerId, { projectId: ch.projectId, subjectType: 'character', subjectId: ch.id, format: 'zip', buffer: createZip(entries), name: `${base}-character-pack.zip` });
     },
 
+    /** Server-side design exports: standalone SVG or the editable document as JSON. */
+    async exportDesign(ownerId, designId, { format = 'svg' } = {}) {
+      const { asset, doc, svg } = await designs.renderSvg(ownerId, designId);
+      const base = `${safeName(asset.name)}-v${asset.currentVersion}`;
+      const common = { projectId: asset.projectId, subjectType: 'design', subjectId: asset.id, format };
+      if (format === 'svg') return record(ownerId, { ...common, buffer: Buffer.from(svg), name: `${base}.svg` });
+      if (format === 'json') return record(ownerId, { ...common, buffer: Buffer.from(JSON.stringify({ format: 'creative-studio.design', schemaVersion: 1, exportedAt: now(), name: asset.name, version: asset.currentVersion, document: doc }, null, 2)), name: `${base}.json` });
+      throw badRequest('Server design exports: svg or json. PNG, JPEG, WebP and PDF are rendered in the browser.');
+    },
+
+    /** Stores a browser-rendered design. For PDF the browser sends a JPEG that is placed on a page at the design's size. */
+    async recordDesignUpload(ownerId, designId, { format, buffer }) {
+      const a = designs.get(ownerId, designId);
+      const base = `${safeName(a.name)}-v${a.currentVersion}`;
+      let out = buffer;
+      if (format === 'pdf') {
+        if (buffer[0] !== 0xff || buffer[1] !== 0xd8) throw badRequest('PDF export expects a JPEG rendering of the design.');
+        const { width = 1080, height = 1080 } = a.metadata ?? {};
+        out = jpegToPdf(buffer, { widthPt: width * 0.75, heightPt: height * 0.75, title: a.name });
+      }
+      return record(ownerId, { projectId: a.projectId, subjectType: 'design', subjectId: a.id, format, buffer: out, name: `${base}.${format === 'jpeg' ? 'jpg' : format}` });
+    },
+
     /** Full project bundle: metadata, identities, and every asset's current file and source. */
     async exportProject(ownerId, projectId) {
       const p = projects.require(ownerId, projectId);
@@ -118,6 +142,10 @@ export function exportService(db, { assets, identities, projects, library, stora
         if (!a.current?.file) continue;
         const { buffer, mime } = await assets.readCurrentBuffer(ownerId, a.id);
         entries.push({ name: `${base}/assets/${a.type}/${safeName(a.name)}-${a.id}.${EXT[mime] ?? 'bin'}`, data: buffer });
+      }
+      for (const a of list.filter((x) => x.type === 'design')) {
+        const { svg } = await designs.renderSvg(ownerId, a.id);
+        entries.push({ name: `${base}/designs/${safeName(a.name)}-${a.id}.svg`, data: svg });
       }
       for (const ch of chars) {
         const { sheet } = await characterBundle(ownerId, ch);
