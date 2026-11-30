@@ -16,7 +16,16 @@ const PAGE = JSON.stringify({
     { type: 'footer', variant: 'simple', data: { text: '© Ferment Lab' } },
   ],
 });
-const text = (req) => (/one web page as JSON/.test(req.prompt) ? PAGE : 'A drafted backstory.');
+// App Design screen answer.
+const SCREEN = JSON.stringify({
+  name: 'Checkout', background: 'background',
+  elements: [
+    { type: 'navbar', x: 0, y: 44, w: 390, h: 56, constraint: { h: 'stretch', v: 'top' }, props: { title: 'Checkout', leading: 'back' } },
+    { type: 'heading', x: 16, y: 120, w: 358, h: 36, props: { text: 'Generated checkout' } },
+    { type: 'button', name: 'Pay', x: 16, y: 760, w: 358, h: 52, constraint: { h: 'stretch', v: 'bottom' }, props: { label: 'Pay now' } },
+  ],
+});
+const text = (req) => (/one web page as JSON/.test(req.prompt) ? PAGE : /screen as JSON/.test(req.prompt) ? SCREEN : 'A drafted backstory.');
 const { app } = createApp({
   env: { NODE_ENV: 'test', ...(withDouble ? { TEST_PROVIDER_KEY: '1' } : {}) },
   dataDir: mkdtempSync(join(tmpdir(), 'cs-e2e-')),

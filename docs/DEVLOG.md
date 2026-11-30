@@ -1,5 +1,79 @@
 # Development log
 
+## Milestone 4: App Design (2026-11-30)
+
+**Current milestone:** Phase 3 started. App Design is complete; Music Studio is next.
+
+### Completed features
+
+- App designs are assets of type `app-design` (workspace `app`) holding platform, design tokens,
+  screens, reusable components, journeys and notes as versioned source. Saving, generating and
+  restoring each add a version.
+- Platforms: mobile, tablet, desktop and web, each with three device sizes. Screens are designed
+  at the base size; every element has resizing constraints (pin left or right, stretch, centre,
+  scale; pin top or bottom; stay in place when scrolling), so prototypes and exported code adapt
+  to the other sizes.
+- Component library of 22 types: heading, text, button, text field, dropdown, checkbox, switch,
+  chip, image, avatar, icon, box, card, divider, top bar, tab bar, sidebar, list, stat, chart,
+  table, progress, plus reusable component instances. One spec drives the editor forms, server
+  validation and the AI prompt.
+- Editor: canvas with click selection, shift-click multi-select, drag with snapping guides,
+  eight resize handles, arrow-key nudging, layers (hide, lock, reorder), duplicate, delete,
+  undo and redo, zoom, images from the asset library, a design-system panel (10 colour roles,
+  fonts, radius, spacing grid, brand identity, wireframe or high fidelity).
+- Reusable components: make a component from one or several elements; instances render the
+  shared definition, so editing the component updates every instance.
+- Interactions: on tap go to a screen (push, fade, modal or no transition), go back, or open a
+  web address; tab bar, sidebar and list rows link to screens too. Prototype view plays the
+  flow in a device frame at any of the platform's sizes.
+- User flows: a flow diagram built from the interactions, highlighting unreachable screens;
+  named journeys whose every step is checked against the interactions.
+- Accessibility checks per screen: text contrast against what is underneath (WCAG AA), touch or
+  pointer target size, icon-only controls and fields without labels, images without alt text,
+  tiny text, broken links, elements outside the frame, missing heading. Issues select the
+  element; counts are stored with each save and shown in the list.
+- Generate a screen from a brief with the text provider (Anthropic). The model answers in the
+  component library's JSON; it is validated, links resolve by screen name, asset references are
+  dropped, and the result is saved as a new version. Malformed output fails with `invalid_output`.
+- Exports: clickable HTML/CSS prototype ZIP (one file per screen with working links and
+  transitions, tokens.css, flow.svg, app.json, tokens.json, SPEC.md with the accessibility
+  report), React project ZIP (one component per screen with navigation), W3C design tokens JSON
+  and editable JSON. App designs are included in project bundles.
+
+### Files changed
+
+New: `shared/appdesign.js`, `server/src/services/appDesigns.js`, `server/test/appdesign.test.js`,
+`client/src/pages/AppStudio.jsx`, `e2e/appdesign.mjs`.
+Changed: app wiring and generation handler, routes (`/api/app-designs`), exports (app exports,
+project bundles), asset types, workspace catalog, e2e server (screen answers from the test
+double), App routes, workspace placeholder page, styles, `npm run e2e`.
+
+### Tests performed
+
+- `npm test`: 28 server tests pass (4 new: model sanitising, constraints to CSS and geometry,
+  HTML and JSX rendering, flows, journeys, the accessibility audit and all templates; the full
+  workflow with brand, image, component, two generations, audit, preview, four exports, project
+  bundle and restore; invalid model output and no-provider handling; ownership checks).
+- `e2e/appdesign.mjs` in Chromium: create from the mobile template with a brand, select on the
+  canvas, drag with snapping and undo, live prop edits, accessibility issues found and fixed,
+  make a reusable component, save a version, prototype through sign in, home, detail and back,
+  tab bar stretches on a larger phone, flow diagram and journey check, generate a screen,
+  download and inspect three exports, restore, list thumbnail, phone layout, no console errors.
+- All earlier browser checks still pass.
+
+### Outstanding issues
+
+- Screen generation has only run against the test double; it needs a live check with `ANTHROPIC_API_KEY`.
+- Layout is absolute with constraints rather than auto layout (flex stacks); exported code is a
+  faithful starting point, not production layout.
+- Component instances cannot override text per instance yet.
+
+### Next actions
+
+1. Music Studio, then Video, Image and Marketing studios.
+2. Live-test all providers once keys are supplied.
+
+
 ## Milestone 3: Website Design (2026-11-30)
 
 **Current milestone:** Phase 2 complete (Character Design, Graphic Design, Website Design). Phase 3 is next.

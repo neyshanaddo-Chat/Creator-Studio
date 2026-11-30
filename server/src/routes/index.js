@@ -303,6 +303,37 @@ export function apiRouter(s, { secureCookies }) {
     res.status(201).json(await s.exports.exportWebsite(req.user.id, req.params.id, b));
   }));
 
+  // ---------- app design documents ----------
+  const appBody = { name: { type: 'string', max: 160 }, doc: { type: 'object', required: true, maxBytes: 1_500_000 }, changes: { type: 'string', max: 300 } };
+  r.get('/app-designs', (req, res) => res.json(s.appDesigns.list(req.user.id, { projectId: req.query.projectId })));
+  r.post('/app-designs', json, ah(async (req, res) => {
+    const b = validate(req.body, { ...appBody, projectId: { type: 'string', required: true }, name: { type: 'string', required: true, min: 1, max: 160 } });
+    res.status(201).json(await s.appDesigns.create(req.user.id, b));
+  }));
+  r.get('/app-designs/:id', (req, res) => res.json(s.appDesigns.get(req.user.id, req.params.id)));
+  r.put('/app-designs/:id', json, ah(async (req, res) => {
+    const b = validate(req.body, appBody);
+    if (b.name) s.assets.update(req.user.id, req.params.id, { name: b.name });
+    res.json(await s.appDesigns.save(req.user.id, req.params.id, b));
+  }));
+  r.get('/app-designs/:id/audit', (req, res) => res.json(s.appDesigns.audit(req.user.id, req.params.id)));
+  /** Screen preview in a browser tab. Sandboxed with no scripts. */
+  r.get('/app-designs/:id/screens/:screenId', (req, res) => {
+    const html = s.appDesigns.renderScreen(req.user.id, req.params.id, req.params.screenId);
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; sandbox allow-same-origin");
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.send(html);
+  });
+  r.post('/app-designs/:id/generate', genLimiter, json, (req, res) => {
+    const b = validate(req.body ?? {}, { brief: { type: 'string', required: true, min: 10, max: 2000 }, screenId: { type: 'string' }, providerId: { type: 'string' }, modelId: { type: 'string' } });
+    res.status(202).json(s.appDesigns.generateScreen(req.user.id, req.params.id, b));
+  });
+  r.post('/app-designs/:id/export', json, ah(async (req, res) => {
+    const b = validate(req.body ?? {}, { format: { type: 'string', enum: ['zip', 'react', 'tokens', 'json'] } });
+    res.status(201).json(await s.exports.exportAppDesign(req.user.id, req.params.id, b));
+  }));
+
   // ---------- generic generation (Image Studio and future workspaces) ----------
   r.post('/generations', genLimiter, json, (req, res) => {
     const u = req.user.id;

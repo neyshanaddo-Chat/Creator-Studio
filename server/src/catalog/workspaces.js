@@ -3,7 +3,7 @@ export const WORKSPACES = [
   { id: 'character', name: 'Character Design', phase: 2, status: 'available', assetTypes: ['character', 'illustration', 'image'], exportFormats: ['png', 'jpeg', 'webp', 'json', 'svg', 'zip'] },
   { id: 'graphic', name: 'Graphic Design', phase: 2, status: 'available', assetTypes: ['design', 'logo', 'image', 'illustration', 'icon', 'template', 'background', 'texture', 'palette', 'font'], exportFormats: ['png', 'jpeg', 'webp', 'svg', 'pdf', 'json'] },
   { id: 'website', name: 'Website Design', phase: 2, status: 'available', assetTypes: ['website', 'source', 'ui-component', 'image'], exportFormats: ['html', 'zip', 'react', 'json'] },
-  { id: 'app', name: 'App Design', phase: 3, status: 'planned', assetTypes: ['ui-component', 'source', 'icon'], exportFormats: ['json', 'zip'] },
+  { id: 'app', name: 'App Design', phase: 3, status: 'available', assetTypes: ['app-design', 'ui-component', 'source', 'icon', 'image'], exportFormats: ['html', 'zip', 'react', 'tokens', 'json'] },
   { id: 'music', name: 'Music Studio', phase: 3, status: 'planned', assetTypes: ['music', 'audio'], exportFormats: ['wav', 'mp3', 'flac', 'mid'] },
   { id: 'video', name: 'Video Studio', phase: 3, status: 'planned', assetTypes: ['video', 'animation'], exportFormats: ['mp4', 'webm', 'gif'] },
   { id: 'image', name: 'Image Studio', phase: 3, status: 'generation-only', assetTypes: ['image', 'background', 'texture'], exportFormats: ['png', 'jpeg', 'webp'] },

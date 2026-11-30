@@ -26,6 +26,7 @@ Every module has one job, and workspaces never talk to providers or storage dire
 | Exports | `services/exports.js`, `lib/zip.js`, `services/characterSheet.js` | Originals, JSON, SVG dossiers, ZIP bundles, export history |
 | Graphic design | `shared/design.js`, `services/designs.js`, `lib/pdf.js` | Layered design documents stored as versioned assets, one renderer for editor and export, PDF wrapping |
 | Website design | `shared/website.js`, `services/websites.js` | Component library, site documents as versioned assets, page generation, HTML and React source export |
+| App design | `shared/appdesign.js`, `services/appDesigns.js` | Component library with constraints, screens and reusable components as versioned assets, prototype links, flow graph, accessibility audit, screen generation, HTML/React/tokens export |
 | HTTP | `routes/index.js`, `lib/http.js` | Validation, rate limits, CSRF header, security headers, error mapping |
 
 ## Key decisions and trade-offs
@@ -75,6 +76,7 @@ The assistant will use the same REST endpoints the UI uses. The main ones:
 | Brands | Same shape as characters (without generate) |
 | Designs | `GET/POST /api/designs`, `GET/PUT /:id`, `GET /:id/render.svg`, `POST /:id/export` (svg, json), `POST /:id/export-upload?format=png|jpeg|webp|pdf` |
 | Websites | `GET/POST /api/websites`, `GET/PUT /:id`, `GET /:id/pages/:path` (sandboxed preview), `POST /:id/generate` (brief, pageId), `POST /:id/export` (zip, react, json) |
+| App designs | `GET/POST /api/app-designs`, `GET/PUT /:id`, `GET /:id/audit`, `GET /:id/screens/:screenId` (sandboxed preview), `POST /:id/generate` (brief, screenId), `POST /:id/export` (zip, react, tokens, json) |
 | Libraries | `/api/styles` (+ `/resolve`), `/api/palettes`, `/api/templates`, `/api/catalog` |
 | Generation | `POST /api/generations`, `GET /api/generations`, `GET /:id`, `POST /:id/retry`, `POST /:id/cancel`, `GET /api/providers` |
 

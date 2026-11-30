@@ -15,6 +15,7 @@ import { generationService } from './services/generations.js';
 import { exportService } from './services/exports.js';
 import { designService } from './services/designs.js';
 import { websiteService } from './services/websites.js';
+import { appDesignService } from './services/appDesigns.js';
 import { createRegistry } from './providers/registry.js';
 import { seedTemplates } from './catalog/templates.js';
 import { apiRouter } from './routes/index.js';
@@ -46,10 +47,12 @@ export function createServices({ env = process.env, dbFile, dataDir, providers, 
   const designs = designService(db, { assets, identities });
   const websites = websiteService(db, { assets, identities, generations });
   generations.registerHandler('website-page', (ownerId, g, result) => websites.applyGeneratedPage(ownerId, g, result));
-  const exportsSvc = exportService(db, { assets, identities, projects, library, storage, versions, designs, websites });
+  const appDesigns = appDesignService(db, { assets, identities, generations });
+  generations.registerHandler('app-screen', (ownerId, g, result) => appDesigns.applyGeneratedScreen(ownerId, g, result));
+  const exportsSvc = exportService(db, { assets, identities, projects, library, storage, versions, designs, websites, appDesigns });
   generations.recoverInterrupted();
   auth.purgeExpired();
-  return { db, storage, registry, versions, auth, projects, assets, identities, library, generations, designs, websites, exports: exportsSvc };
+  return { db, storage, registry, versions, auth, projects, assets, identities, library, generations, designs, websites, appDesigns, exports: exportsSvc };
 }
 
 export function createApp(options = {}) {

@@ -272,3 +272,18 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13px; }
   .page-select { max-width: 100%; flex: 1 1 160px; }
 }
 .panel-tabs { flex: none; }
+
+/* App Design */
+.app-stage { overflow: hidden; background: repeating-conic-gradient(var(--bg) 0% 25%, var(--bg-panel) 0% 50%) 0 0 / 24px 24px; }
+.app-sel { position: absolute; outline: 2px solid #3d8bff; pointer-events: none; }
+.app-handle { position: absolute; width: 9px; height: 9px; background: #fff; border: 1.5px solid #3d8bff; border-radius: 2px; pointer-events: auto; transform: translate(-50%, -50%); }
+.app-handle.nw { left: 0; top: 0; cursor: nwse-resize; } .app-handle.n { left: 50%; top: 0; cursor: ns-resize; } .app-handle.ne { left: 100%; top: 0; cursor: nesw-resize; }
+.app-handle.e { left: 100%; top: 50%; cursor: ew-resize; } .app-handle.se { left: 100%; top: 100%; cursor: nwse-resize; } .app-handle.s { left: 50%; top: 100%; cursor: ns-resize; }
+.app-handle.sw { left: 0; top: 100%; cursor: nesw-resize; } .app-handle.w { left: 0; top: 50%; cursor: ew-resize; }
+.app-guide { position: absolute; background: #ff3d8b; pointer-events: none; }
+.app-fold { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(61, 139, 255, .5); pointer-events: none; }
+.flow-svg { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fafafa; }
+.flow-svg svg { display: block; max-width: none; }
+.app-tabs { flex-wrap: wrap; overflow: visible; }
+.app-tabs .tab { padding: 8px 9px; }
+.a11y-issue { width: 100%; border: 0; font: inherit; color: inherit; }
