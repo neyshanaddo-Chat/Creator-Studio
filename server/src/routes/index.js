@@ -404,6 +404,36 @@ export function apiRouter(s, { secureCookies }) {
     res.status(201).json(await s.exports.recordVideoRender(req.user.id, req.params.id, { format, buffer: req.body }));
   }));
 
+  // ---------- image studio (photo edits) ----------
+  const photoBody = { name: { type: 'string', max: 160 }, photo: { type: 'object', required: true, maxBytes: 1_500_000 }, changes: { type: 'string', max: 300 } };
+  r.get('/photos', (req, res) => res.json(s.photos.list(req.user.id, { projectId: req.query.projectId })));
+  r.post('/photos', json, ah(async (req, res) => {
+    const b = validate(req.body, { ...photoBody, photo: { type: 'object', maxBytes: 1_500_000 }, projectId: { type: 'string', required: true }, fromAssetId: { type: 'string' } });
+    if (!b.photo && !b.fromAssetId) throw badRequest('Choose a photo or start a blank canvas.');
+    res.status(201).json(await s.photos.create(req.user.id, b));
+  }));
+  r.get('/photos/image-size/:assetId', ah(async (req, res) => res.json(await s.photos.size(req.user.id, req.params.assetId))));
+  r.get('/photos/:id', (req, res) => res.json(s.photos.get(req.user.id, req.params.id)));
+  r.put('/photos/:id', json, ah(async (req, res) => {
+    const b = validate(req.body, photoBody);
+    if (b.name) s.assets.update(req.user.id, req.params.id, { name: b.name });
+    res.json(await s.photos.save(req.user.id, req.params.id, b));
+  }));
+  r.post('/photos/:id/generate', genLimiter, json, (req, res) => {
+    const b = validate(req.body ?? {}, { kind: { type: 'string', required: true, enum: ['layer', 'edit'] }, layerId: { type: 'string', max: 40 }, prompt: { type: 'string', required: true, min: 3, max: 4000 }, brandId: { type: 'string' }, providerId: { type: 'string' }, modelId: { type: 'string' } });
+    res.status(202).json(s.photos.generate(req.user.id, req.params.id, b));
+  });
+  r.post('/photos/:id/export', json, ah(async (req, res) => {
+    const b = validate(req.body ?? {}, { format: { type: 'string', enum: ['json'] } });
+    res.status(201).json(await s.exports.exportPhoto(req.user.id, req.params.id, b));
+  }));
+  r.post('/photos/:id/render-upload', uploadLimiter, raw, ah(async (req, res) => {
+    const format = String(req.query.format ?? '');
+    if (!['png', 'jpeg', 'webp'].includes(format)) throw badRequest('Rendered photo uploads are png, jpeg or webp.');
+    if (!Buffer.isBuffer(req.body) || !req.body.length) throw badRequest('No file was received.');
+    res.status(201).json(await s.exports.recordPhotoRender(req.user.id, req.params.id, { format, buffer: req.body }));
+  }));
+
   // ---------- generic generation (Image Studio and future workspaces) ----------
   r.post('/generations', genLimiter, json, (req, res) => {
     const u = req.user.id;

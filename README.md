@@ -9,8 +9,10 @@ set of creative identities, style library and AI provider layer.
 Phase 1 (shared foundation) and Phase 2 are complete and tested. **Character Design**
 **Graphic Design** (layered canvas with brand identities and PNG, JPEG, WebP, PDF, SVG exports)
 and **Website Design** (component-based pages, responsive preview, AI page generation, static HTML
-and React source export) work end to end. Image Studio has image generation.
-The other workspaces show their planned workflow and already store files in the shared library.
+and React source export) work end to end. In Phase 3, **App Design**, **Music Studio**, **Video
+Studio** and **Image Studio** (non-destructive layers, masks, blend modes, crop and straighten,
+colour grading, AI layers and AI edits, PNG/JPEG/WebP export) are complete. Marketing Studio is
+next and shows its planned workflow.
 See [docs/DEVLOG.md](docs/DEVLOG.md).
 
 ## Run it

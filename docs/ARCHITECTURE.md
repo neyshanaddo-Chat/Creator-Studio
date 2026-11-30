@@ -29,6 +29,7 @@ Every module has one job, and workspaces never talk to providers or storage dire
 | App design | `shared/appdesign.js`, `services/appDesigns.js` | Component library with constraints, screens and reusable components as versioned assets, prototype links, flow graph, accessibility audit, screen generation, HTML/React/tokens export |
 | Music | `shared/music.js`, `services/music.js`, `client/src/lib/musicEngine.js`, `providers/elevenlabs.js` | Songs as versioned assets (tracks, patterns, sections, mix), music-theory pattern generator, MIDI export, Web Audio playback and offline rendering (WAV, stems), ElevenLabs music, sound effects and voice |
 | Video | `shared/video.js`, `services/videos.js`, `client/src/lib/videoEngine.js`, `client/src/lib/media/`, `providers/runway.js` | Storyboards, timeline clips, text overlays and audio as versioned assets; storyboard, frame, clip and voiceover generation; one canvas renderer for preview and export; MP4, WebM and GIF encoding in the browser; storyboard ZIP and SRT |
+| Image | `shared/photo.js`, `services/photos.js`, `lib/imagesize.js`, `client/src/lib/photoEngine.js` | Non-destructive photo edits as versioned assets: layers, masks, blend modes, crop, colour; AI layers and AI edits; one canvas renderer for preview and PNG/JPEG/WebP export |
 | HTTP | `routes/index.js`, `lib/http.js` | Validation, rate limits, CSRF header, security headers, error mapping |
 
 ## Key decisions and trade-offs
@@ -72,6 +73,13 @@ no server-side ffmpeg dependency and no third-party media library. The server va
 content and keeps MP4 and WebM renders as versions of a linked `video` asset. A server render
 worker is the upgrade path for very long or high-resolution films.
 
+**Photo edits never touch the photo.** An edit stores references to library images plus layer
+transforms, masks (strokes, shapes and a fade, in each layer's own coordinates), crop and colour
+settings. The browser composites it with canvas filters and blend modes and applies the global
+colour pipeline (shared with the server tests in `shared/photo.js`). AI edits return a whole new
+image as a layer above the original instead of relying on provider mask inpainting, so the
+editor's own masks decide where the change applies and it can be removed at any time.
+
 ## Security
 
 - Sessions: random 256-bit tokens, stored hashed, `HttpOnly`, `SameSite=Lax`, `Secure` in production.
@@ -98,6 +106,7 @@ The assistant will use the same REST endpoints the UI uses. The main ones:
 | App designs | `GET/POST /api/app-designs`, `GET/PUT /:id`, `GET /:id/audit`, `GET /:id/screens/:screenId` (sandboxed preview), `POST /:id/generate` (brief, screenId), `POST /:id/export` (zip, react, tokens, json) |
 | Music | `GET/POST /api/music`, `GET/PUT /:id`, `POST /:id/generate` (kind music, sfx or voice; brief, durationSec, instrumental, voiceId), `POST /:id/export` (mid with optional trackId, json), `POST /:id/render-upload?format=wav|stems` |
 | Videos | `GET/POST /api/videos`, `GET/PUT /:id`, `POST /:id/generate` (kind storyboard, frame, clip or voice; sceneId, brief, sceneCount, seconds, durationSec, voiceId), `POST /:id/export` (json, srt, storyboard), `POST /:id/render-upload?format=mp4|webm|gif` |
+| Photo edits | `GET/POST /api/photos` (photo or fromAssetId), `GET /api/photos/image-size/:assetId`, `GET/PUT /:id`, `POST /:id/generate` (kind layer or edit; layerId, prompt, brandId), `POST /:id/export` (json), `POST /:id/render-upload?format=png|jpeg|webp` |
 | Libraries | `/api/styles` (+ `/resolve`), `/api/palettes`, `/api/templates`, `/api/catalog` |
 | Generation | `POST /api/generations`, `GET /api/generations`, `GET /:id`, `POST /:id/retry`, `POST /:id/cancel`, `GET /api/providers` |
 

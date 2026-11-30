@@ -44,6 +44,7 @@ export default function App() {
         <Route path="/studio/video" element={<VideoStudio />} />
         <Route path="/studio/video/:videoId" element={<VideoStudio />} />
         <Route path="/studio/image" element={<ImageStudio />} />
+        <Route path="/studio/image/:photoId" element={<ImageStudio />} />
         <Route path="/studio/:workspace" element={<WorkspaceHome />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

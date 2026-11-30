@@ -52,5 +52,5 @@ export function defaultAssetType(kind) {
 
 export const ASSET_TYPES = [
   'image', 'illustration', 'character', 'logo', 'font', 'audio', 'music', 'video', 'animation', 'icon',
-  'template', 'ui-component', 'background', 'palette', 'texture', '3d', 'source', 'design', 'website', 'app-design', 'music-project', 'video-project',
+  'template', 'ui-component', 'background', 'palette', 'texture', '3d', 'source', 'design', 'website', 'app-design', 'music-project', 'video-project', 'photo-edit',
 ];

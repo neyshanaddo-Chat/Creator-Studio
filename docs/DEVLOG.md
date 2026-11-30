@@ -1,8 +1,83 @@
 # Development log
 
-## Milestone 6: Video Studio (2026-11-30)
+## Milestone 7: Image Studio editing (2026-11-30)
 
-**Current milestone:** Phase 3. App Design, Music and Video Studio are complete; Image Studio is next.
+**Current milestone:** Phase 3. App Design, Music, Video and Image Studio are complete; Marketing
+Studio is next.
+
+### Completed features
+
+- Photo edits are assets of type `photo-edit` (workspace `image`) holding a canvas, a layer stack,
+  global colour, a look and a crop as versioned source. The photos they use are never changed;
+  saving, AI steps and restoring each add a version.
+- Start from any library image (its real pixel size, read from the file header, sets the canvas)
+  or a blank canvas preset (social post 4:5, square, story 9:16, wide 16:9, A4 print).
+- Layers: photos from the library, text (font, weight, size, alignment, colour, shadow, wrapping),
+  colour fills and linear gradients. Each has position, size, rotation, flips, opacity, 16 blend
+  modes, visibility, lock and its own colour (brightness, contrast, saturation, hue, blur,
+  greyscale, sepia, invert). Move, resize (keeps the photo ratio; Shift frees it) and rotate on
+  the canvas; reorder, duplicate, fit or fill the canvas, arrow-key nudge.
+- Masks per layer: a soft or hard brush that erases or reveals, rectangle and ellipse shapes, a
+  linear fade, a start state (all shown or all hidden), invert and feather. Masks scale with
+  their layer.
+- Colour: 15 global adjustments (exposure, contrast, highlights, shadows, whites, blacks,
+  temperature, tint, vibrance, saturation, hue, fade, vignette, grain, sharpen) and 11 looks
+  with live thumbnails of the current edit.
+- Crop: free or fixed ratios (original, 1:1, 4:5, 3:2, 16:9, 9:16, 2:3), drag to draw or move,
+  quarter turns, straighten up to 45° (zooms just enough to leave no empty corners) and flips.
+  "Show result" previews the finished image.
+- AI: generate a new image layer (text-to-image at the output's aspect, optional brand style), or
+  edit the selected photo (image-edit with that photo as the reference). The edited photo comes
+  back as a new layer above the original at the same place, so a mask can keep the change to one
+  area. OpenAI's mask inpainting rules could not be verified in its current documentation, so the
+  provider's own mask parameter is not used. The existing prompt-based generator is kept as the
+  Generate tab.
+- Export rendered in the browser with the same code as the preview: PNG, JPEG (flattened on
+  white) or WebP at full size or a chosen long edge. Exports become versions of one linked
+  "Name (edited)" image in the asset library; editable JSON from the server; edits are included
+  in project bundles.
+- Undo and redo, keyboard shortcuts (V, B, M, G, C tools; X swaps erase and reveal; [ and ]
+  brush size; Delete; Ctrl+S), version history with restore, and a phone layout.
+
+### Files changed
+
+New: `shared/photo.js`, `server/src/services/photos.js`, `server/src/lib/imagesize.js`,
+`server/test/photo.test.js`, `client/src/lib/photoEngine.js`, `client/src/pages/PhotoEditor.jsx`,
+`e2e/photo.mjs`.
+Changed: app wiring and the `photo-attach` generation handler, routes (`/api/photos`), exports,
+file types, workspace catalog (Image Studio is now available), Image Studio page, App routes,
+icons, styles, `npm run e2e`.
+
+### Tests performed
+
+- `npm test`: 38 server tests pass (3 new: the photo model with sanitising, crop ratios, output
+  size and the colour pipeline, and image size detection; the workflow with an edit from a library
+  photo, a refused non-image layer, an AI layer fitted into the canvas, an AI edit sent with the
+  photo as reference and placed above it, typed render uploads into one linked image, JSON export,
+  restore, a blank canvas and ownership; AI without a provider fails clearly and changes nothing).
+- `e2e/photo.mjs` in Chromium: open a library photo, looks change the pixels (black and white,
+  original, golden hour), add and edit text, erase a band with the mask brush and check the
+  pixels turn transparent, undo and redo it, a gradient mask fade, blend mode and opacity, drag the
+  text layer, save and check the stored document and the untouched original, square crop with a
+  quarter turn, AI edit as a new layer, export PNG (600×600 checked from the file), JPEG and JSON,
+  the "(edited)" image in the library, restore version 1, a blank story canvas, the Generate tab,
+  phone layout with no sideways scroll, no console errors.
+
+### Outstanding issues
+
+- The AI edit depends on the provider returning the same framing. Results are placed in the
+  original's box; if a provider changes the aspect slightly, the edit is stretched to fit.
+- No selection tools that find edges (subject or sky selection); masks are painted or drawn.
+- The canvas preview is capped at 1400 px on the long edge; very large photos are edited at that
+  preview size and exported at full size (up to 8192 px).
+
+### Next actions
+
+1. Marketing Studio.
+2. Live-test all providers once keys are supplied.
+
+
+## Milestone 6: Video Studio (2026-11-30)
 
 ### Completed features
 
