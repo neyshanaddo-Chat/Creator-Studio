@@ -273,6 +273,36 @@ export function apiRouter(s, { secureCookies }) {
     res.status(201).json(await s.exports.recordDesignUpload(req.user.id, req.params.id, { format, buffer: req.body }));
   }));
 
+  // ---------- website documents ----------
+  const siteBody = { name: { type: 'string', max: 160 }, site: { type: 'object', required: true, maxBytes: 1_500_000 }, changes: { type: 'string', max: 300 } };
+  r.get('/websites', (req, res) => res.json(s.websites.list(req.user.id, { projectId: req.query.projectId })));
+  r.post('/websites', json, ah(async (req, res) => {
+    const b = validate(req.body, { ...siteBody, projectId: { type: 'string', required: true }, name: { type: 'string', required: true, min: 1, max: 160 } });
+    res.status(201).json(await s.websites.create(req.user.id, b));
+  }));
+  r.get('/websites/:id', (req, res) => res.json(s.websites.get(req.user.id, req.params.id)));
+  r.put('/websites/:id', json, ah(async (req, res) => {
+    const b = validate(req.body, siteBody);
+    if (b.name) s.assets.update(req.user.id, req.params.id, { name: b.name });
+    res.json(await s.websites.save(req.user.id, req.params.id, b));
+  }));
+  /** Page preview in a browser tab. Sandboxed: custom HTML in the site cannot run scripts here. */
+  r.get('/websites/:id/pages/:path', (req, res) => {
+    const html = s.websites.renderPage(req.user.id, req.params.id, String(req.params.path).replace(/\.html$/, ''));
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self' data: https:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; sandbox allow-same-origin");
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.send(html);
+  });
+  r.post('/websites/:id/generate', genLimiter, json, (req, res) => {
+    const b = validate(req.body ?? {}, { brief: { type: 'string', required: true, min: 10, max: 2000 }, pageId: { type: 'string' }, providerId: { type: 'string' }, modelId: { type: 'string' } });
+    res.status(202).json(s.websites.generatePage(req.user.id, req.params.id, b));
+  });
+  r.post('/websites/:id/export', json, ah(async (req, res) => {
+    const b = validate(req.body ?? {}, { format: { type: 'string', enum: ['zip', 'react', 'json'] } });
+    res.status(201).json(await s.exports.exportWebsite(req.user.id, req.params.id, b));
+  }));
+
   // ---------- generic generation (Image Studio and future workspaces) ----------
   r.post('/generations', genLimiter, json, (req, res) => {
     const u = req.user.id;

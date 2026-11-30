@@ -11,7 +11,7 @@ const safeName = (s) => String(s).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/
  * ZIP bundles. Raster format conversion (PNG to JPEG/WebP) runs in the browser and is uploaded
  * back through recordUpload so it appears in export history.
  */
-export function exportService(db, { assets, identities, projects, library, storage, versions, designs }) {
+export function exportService(db, { assets, identities, projects, library, storage, versions, designs, websites }) {
   const record = async (ownerId, { projectId, subjectType, subjectId, format, buffer, name }) => {
     const { file } = await assets.storeFile(ownerId, buffer, name);
     const id = newId('exp');
@@ -124,6 +124,13 @@ export function exportService(db, { assets, identities, projects, library, stora
       return record(ownerId, { projectId: a.projectId, subjectType: 'design', subjectId: a.id, format, buffer: out, name: `${base}.${format === 'jpeg' ? 'jpg' : format}` });
     },
 
+    /** Website source export (static HTML, React project or JSON), recorded in export history. */
+    async exportWebsite(ownerId, websiteId, { format = 'zip' } = {}) {
+      const a = websites.get(ownerId, websiteId);
+      const { name, buffer } = await websites.exportFiles(ownerId, websiteId, { format });
+      return record(ownerId, { projectId: a.projectId, subjectType: 'website', subjectId: a.id, format, buffer, name });
+    },
+
     /** Full project bundle: metadata, identities, and every asset's current file and source. */
     async exportProject(ownerId, projectId) {
       const p = projects.require(ownerId, projectId);
@@ -146,6 +153,10 @@ export function exportService(db, { assets, identities, projects, library, stora
       for (const a of list.filter((x) => x.type === 'design')) {
         const { svg } = await designs.renderSvg(ownerId, a.id);
         entries.push({ name: `${base}/designs/${safeName(a.name)}-${a.id}.svg`, data: svg });
+      }
+      for (const a of list.filter((x) => x.type === 'website')) {
+        const { buffer } = await websites.exportFiles(ownerId, a.id, { format: 'zip' });
+        entries.push({ name: `${base}/websites/${safeName(a.name)}-${a.id}-site.zip`, data: buffer });
       }
       for (const ch of chars) {
         const { sheet } = await characterBundle(ownerId, ch);

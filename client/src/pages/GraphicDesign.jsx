@@ -233,9 +233,9 @@ function DesignsList() {
                 <Field label="Height (px)"><input className="input" type="number" min={16} max={8000} value={form.height} onChange={(e) => setForm({ ...form, height: Math.max(16, Math.min(8000, +e.target.value || 16)) })} /></Field>
               </div>
             )}
-            <Field label="Starting layout">
+            <div className="field">Starting layout
               <div className="row wrap">{starterLayouts(blankDesign()).map((l) => <button type="button" key={l.id} className={`chip ${form.layout === l.id ? 'on' : ''}`} onClick={() => setForm({ ...form, layout: l.id })}>{l.name}</button>)}</div>
-            </Field>
+            </div>
             <Field label="Brand" hint={brands.length ? 'Colours and fonts linked to the brand update when you change it later.' : 'No brands in this project yet. You can add one on the Brand identities tab.'}>
               <select className="input" value={form.brandId} onChange={(e) => setForm({ ...form, brandId: e.target.value })}>
                 <option value="">No brand</option>

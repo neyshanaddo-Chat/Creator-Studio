@@ -248,3 +248,27 @@ table.table { width: 100%; border-collapse: collapse; font-size: 13px; }
   .design-grid .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .design-name { max-width: 100%; flex: 1 1 160px; }
 }
+
+/* ---------- website editor ---------- */
+.page-select { max-width: 220px; height: 32px; }
+.seg { display: flex; gap: 4px; }
+.site-grid { grid-template-columns: 280px minmax(0, 1fr) 320px; }
+.site-stage { height: calc(100vh - 150px); min-height: 520px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-panel); overflow: hidden; }
+.site-preview-box { width: 100%; overflow: hidden; background: var(--bg-panel); }
+.site-thumb { display: block; border-bottom: 1px solid var(--border); }
+.code-view { height: 100%; overflow: auto; padding: 16px; display: grid; gap: 10px; align-content: start; }
+.code-block { margin: 0; padding: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 12px; line-height: 1.5; max-height: 420px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+.field-thumb { width: 48px; height: 48px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); flex: none; }
+.empty-thumb { display: grid; place-items: center; color: var(--text-3); background: var(--bg); }
+.list-editor { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 8px; }
+.list-editor > summary { display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer; font-size: 13px; list-style: none; }
+.list-editor > summary::-webkit-details-marker { display: none; }
+.section-pick { text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.section-pick.selected { border-color: var(--accent); background: var(--accent-soft); }
+@media (max-width: 1200px) { .site-grid { grid-template-columns: 240px minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .site-grid { grid-template-columns: 1fr; }
+  .site-stage { height: 70vh; min-height: 360px; order: -1; }
+  .page-select { max-width: 100%; flex: 1 1 160px; }
+}
+.panel-tabs { flex: none; }

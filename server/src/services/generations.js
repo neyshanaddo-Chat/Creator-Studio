@@ -22,6 +22,8 @@ export function generationService(db, { registry, assets, projects, identities, 
   const controllers = new Map();
   let running = 0;
   let stopped = false;
+  /** Post-processors for structured text results, keyed by input.purpose (e.g. website pages). */
+  const handlers = {};
 
   const row = (ownerId, id) => {
     const r = db.prepare('SELECT * FROM generations WHERE id = ? AND owner_id = ?').get(id, ownerId);
@@ -74,6 +76,11 @@ export function generationService(db, { registry, assets, projects, identities, 
           outputIds.push(asset.id);
         }
       }
+      if (g.input.purpose && handlers[g.input.purpose]) {
+        const ids = await handlers[g.input.purpose](ownerId, g, result);
+        if (!stillProcessing()) return;
+        for (const aid of ids ?? []) if (!outputIds.includes(aid)) outputIds.push(aid);
+      }
       if (g.subjectType === 'character' && g.subjectId) {
         for (const aid of outputIds) {
           try { identities.characters.linkAsset(ownerId, g.subjectId, aid, 'artwork'); } catch (err) { log('warn', 'link failed', err.message); }
@@ -108,6 +115,7 @@ export function generationService(db, { registry, assets, projects, identities, 
   }
 
   const svc = {
+    registerHandler(purpose, fn) { handlers[purpose] = fn; },
     /**
      * Records a generation request and queues it. If no provider can serve it, the request is
      * still recorded (as failed) so the history shows what was attempted and why it did not run.

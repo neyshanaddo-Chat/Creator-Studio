@@ -6,9 +6,10 @@ set of creative identities, style library and AI provider layer.
 
 ## Status
 
-Phase 1 (shared foundation) is complete and tested. Phase 2 has started: **Character Design**
-and **Graphic Design** (layered canvas with brand identities and PNG, JPEG, WebP, PDF, SVG exports)
-work end to end. Image Studio has image generation.
+Phase 1 (shared foundation) and Phase 2 are complete and tested. **Character Design**
+**Graphic Design** (layered canvas with brand identities and PNG, JPEG, WebP, PDF, SVG exports)
+and **Website Design** (component-based pages, responsive preview, AI page generation, static HTML
+and React source export) work end to end. Image Studio has image generation.
 The other workspaces show their planned workflow and already store files in the shared library.
 See [docs/DEVLOG.md](docs/DEVLOG.md).
 
@@ -34,14 +35,14 @@ that names the missing setting. Add any of these to `.env` and restart:
 |---|---|---|
 | `OPENAI_API_KEY` | OpenAI Images (`gpt-image-1`) | Text-to-image and reference-image editing (used for character consistency) |
 | `STABILITY_API_KEY` | Stability AI (Stable Image Core / Ultra) | Text-to-image |
-| `ANTHROPIC_API_KEY` | Anthropic Claude | Drafting character personality and history |
+| `ANTHROPIC_API_KEY` | Anthropic Claude | Drafting character personality and history; generating website pages |
 
 Keys stay on the server and are never sent to the browser.
 
 ## Tests
 
 ```bash
-npm test                    # 20 server integration tests (auth, ownership, projects, assets,
+npm test                    # 24 server integration tests (auth, ownership, projects, assets,
                             # versions, identities, styles, generations, exports, persistence)
 npm run e2e:servers &       # then, in another shell:
 npm run e2e                 # browser workflow checks with Playwright
@@ -52,7 +53,7 @@ npm run e2e                 # browser workflow checks with Playwright
 ```
 server/   Express API, SQLite schema, services, provider adapters, tests
 client/   React + Vite app (dashboard, workspaces, libraries, settings)
-shared/   Code used by both server and client (design document model and renderer)
+shared/   Code used by both server and client (design and website models and renderers)
 e2e/      Browser workflow scripts and their test server
 docs/     Assessment, architecture and development log
 ```

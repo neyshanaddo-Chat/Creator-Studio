@@ -14,6 +14,7 @@ import { libraryService, seedLibrary } from './services/library.js';
 import { generationService } from './services/generations.js';
 import { exportService } from './services/exports.js';
 import { designService } from './services/designs.js';
+import { websiteService } from './services/websites.js';
 import { createRegistry } from './providers/registry.js';
 import { seedTemplates } from './catalog/templates.js';
 import { apiRouter } from './routes/index.js';
@@ -43,10 +44,12 @@ export function createServices({ env = process.env, dbFile, dataDir, providers, 
   const library = libraryService(db);
   const generations = generationService(db, { registry, assets, projects, identities, env, log });
   const designs = designService(db, { assets, identities });
-  const exportsSvc = exportService(db, { assets, identities, projects, library, storage, versions, designs });
+  const websites = websiteService(db, { assets, identities, generations });
+  generations.registerHandler('website-page', (ownerId, g, result) => websites.applyGeneratedPage(ownerId, g, result));
+  const exportsSvc = exportService(db, { assets, identities, projects, library, storage, versions, designs, websites });
   generations.recoverInterrupted();
   auth.purgeExpired();
-  return { db, storage, registry, versions, auth, projects, assets, identities, library, generations, designs, exports: exportsSvc };
+  return { db, storage, registry, versions, auth, projects, assets, identities, library, generations, designs, websites, exports: exportsSvc };
 }
 
 export function createApp(options = {}) {

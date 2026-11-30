@@ -5,31 +5,12 @@ import { api, fmtDate, downloadUrl } from '../lib/api.js';
 import { useApp } from '../lib/store.jsx';
 import { Spinner, Field, AssetPicker, UploadButton, Modal, ErrorNote } from '../components/ui.jsx';
 import { layerSvg, newLayer, applyBrand, fontsUsed, sanitizeDesign, COLOR_ROLES, DEFAULT_COLORS, starterLayouts } from '../../../shared/design.js';
+import { useHistory } from '../lib/useHistory.js';
 import { measureFor, ensureFonts, fontsReady, withLines, rasterise, previewDataUrl } from '../lib/designRaster.js';
 
 const TYPE_ICON = { rect: 'square', ellipse: 'circle', line: 'line', text: 'text', image: 'image' };
 const isTyping = (el) => el && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable);
 const clampZoom = (z) => Math.min(4, Math.max(0.05, z));
-
-/** Undo/redo history around a document. Rapid edits to the same field coalesce into one step. */
-function useHistory(initial) {
-  const [state, setState] = useState({ past: [], present: initial, future: [] });
-  const last = useRef({ key: null, at: 0 });
-  const commit = useCallback((next, coalesceKey) => {
-    setState((s) => {
-      const value = typeof next === 'function' ? next(s.present) : next;
-      if (value === s.present) return s;
-      const nowMs = Date.now();
-      const merge = coalesceKey && last.current.key === coalesceKey && nowMs - last.current.at < 800;
-      last.current = { key: coalesceKey, at: nowMs };
-      return { past: merge ? s.past : [...s.past.slice(-99), s.present], present: value, future: [] };
-    });
-  }, []);
-  const undo = useCallback(() => setState((s) => (s.past.length ? { past: s.past.slice(0, -1), present: s.past[s.past.length - 1], future: [s.present, ...s.future] } : s)), []);
-  const redo = useCallback(() => setState((s) => (s.future.length ? { past: [...s.past, s.present], present: s.future[0], future: s.future.slice(1) } : s)), []);
-  const reset = useCallback((v) => setState({ past: [], present: v, future: [] }), []);
-  return { doc: state.present, commit, undo, redo, reset, canUndo: state.past.length > 0, canRedo: state.future.length > 0 };
-}
 
 /** Colour input with brand swatches. Picking a swatch binds the colour to that brand role. */
 function BrandColour({ label, value, role, colors, onChange, allowNone }) {
@@ -492,12 +473,12 @@ export default function DesignEditor() {
               )}
               {layer.type === 'image' && (
                 <>
-                  <Field label="Fit">
+                  <div className="field">Fit
                     <div className="row" style={{ gap: 6 }}>{['cover', 'contain'].map((f) => <button key={f} className={`chip ${layer.fit === f ? 'on' : ''}`} onClick={() => updateLayer(layer.id, { fit: f })}>{f === 'cover' ? 'Fill frame' : 'Fit inside'}</button>)}</div>
-                  </Field>
-                  <Field label="Mask">
+                  </div>
+                  <div className="field">Mask
                     <div className="row" style={{ gap: 6 }}>{[['none', 'None'], ['rounded', 'Rounded'], ['circle', 'Circle']].map(([m, l]) => <button key={m} className={`chip ${layer.mask === m ? 'on' : ''}`} onClick={() => updateLayer(layer.id, { mask: m })}>{l}</button>)}</div>
-                  </Field>
+                  </div>
                   {layer.mask === 'rounded' && <NumberField label="Corner radius" value={layer.radius} min={0} onChange={(v) => updateLayer(layer.id, { radius: v }, `rad-${layer.id}`)} suffix="px" />}
                   <button className="btn sm" onClick={() => setPicker(layer.id)}>Replace image</button>
                 </>
