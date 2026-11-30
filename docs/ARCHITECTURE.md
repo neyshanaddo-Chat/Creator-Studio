@@ -1,0 +1,81 @@
+# Architecture
+
+## Overview
+
+```
+Browser (React)  ──HTTPS, session cookie──▶  Express API (/api)  ──▶  Services  ──▶  SQLite (metadata)
+                                                     │                    │
+                                                     │                    ├──▶  Storage driver (files on disk)
+                                                     │                    └──▶  Generation queue ──▶ Provider adapters ──▶ OpenAI / Stability / Anthropic
+```
+
+Every module has one job, and workspaces never talk to providers or storage directly.
+
+| Module | File | Responsibility |
+|---|---|---|
+| Database | `server/src/db/` | Schema, migrations-on-start, nested transactions (savepoints) |
+| Authentication | `services/auth.js` | scrypt password hashing, hashed session tokens, profile and preferences |
+| Projects | `services/projects.js` | Ownership checks, brief, workspaces, snapshots, duplicate |
+| Assets and files | `services/assets.js`, `lib/filetypes.js`, `lib/storage.js` | Content-type detection, size limits, de-duplication by SHA-256, immutable versions |
+| Version control | `services/versions.js` | Snapshots for projects, characters and brands; field-level diff; restore as a new version |
+| Creative identities | `services/identities.js` | Characters and brands, linked assets by role (reference, artwork, approved, logo, element) |
+| Art direction library | `services/library.js`, `catalog/styles.js` | 20 structured styles with substyles, influence blending, custom styles, palettes, templates |
+| Prompt compilation | `services/promptCompiler.js` | Turns identity + style + palette into a provider prompt with fixed identity anchors |
+| AI providers | `providers/` | Capability profiles, capability-based selection, normalised errors |
+| Generation orchestration | `services/generations.js` | Background queue, status tracking, timeouts, retries, cost recording, recovery after restart |
+| Exports | `services/exports.js`, `lib/zip.js`, `services/characterSheet.js` | Originals, JSON, SVG dossiers, ZIP bundles, export history |
+| HTTP | `routes/index.js`, `lib/http.js` | Validation, rate limits, CSRF header, security headers, error mapping |
+
+## Key decisions and trade-offs
+
+**SQLite via `node:sqlite`.** No native build step and real foreign keys. Fine for a single
+server; PostgreSQL is the upgrade path. All SQL is inside services, so the change is contained.
+
+**Files outside the database.** Binary files live behind a storage driver (`put/get/stream`);
+the database keeps metadata and references. An S3 or R2 driver needs only those methods.
+
+**Versions are append-only.** Editing, generating a variation or restoring always adds a
+version. Originals are never overwritten. Duplicating an asset shares the stored file.
+
+**Background jobs in process.** Requests return `202` with a pending generation; clients poll
+`GET /api/generations/:id`. Statuses: pending, processing, completed, failed, cancelled. On
+restart, unfinished jobs are marked failed with a "retry" message. A separate worker process
+is the next step when volume grows.
+
+**Character consistency.** The identity (appearance, each garment, equipment, colours and
+locked anchors) is compiled in a fixed order into every prompt; only style and framing change.
+Approved and reference images are sent as image inputs when the provider supports editing
+(OpenAI `gpt-image-1`), which switches the task to `image-edit` automatically.
+
+**No fabricated output.** If no provider supports a task or none is configured, the request
+is stored as failed with `provider_not_configured` and the setting needed to activate it.
+
+## Security
+
+- Sessions: random 256-bit tokens, stored hashed, `HttpOnly`, `SameSite=Lax`, `Secure` in production.
+- CSRF: mutating requests must send `X-CS-Client: 1`; no CORS is enabled.
+- Every query is scoped by `owner_id`; cross-user access returns 404.
+- Uploads: type detected from content, per-type size limits, SVGs with scripts rejected,
+  files served with `nosniff` and a sandboxing CSP.
+- Rate limits on sign-in, generation and upload.
+- Provider keys are read from the server environment only. A test asserts they never appear
+  in API responses or the client bundle.
+
+## API for the future Creative Assistant
+
+The assistant will use the same REST endpoints the UI uses. The main ones:
+
+| Area | Endpoints |
+|---|---|
+| Projects | `GET/POST /api/projects`, `GET/PATCH/DELETE /api/projects/:id`, `POST /:id/duplicate`, `GET /:id/versions`, `GET /:id/versions/compare?a&b`, `POST /:id/versions/:n/restore`, `POST /:id/export` |
+| Assets | `GET /api/assets?projectId&type&workspace&tag&favorite&approved&q`, `POST /api/assets/upload`, `POST /api/assets` (structured source), `PATCH /:id`, `POST /:id/versions`, `POST /:id/versions/:n/restore`, `GET /:id/compare`, `POST /:id/duplicate`, `GET /:id/file`, `POST /:id/export` |
+| Characters | `GET/POST /api/characters`, `GET/PATCH /:id` (`saveVersion: true` snapshots), `POST /:id/generate`, `POST /:id/prompt`, `POST /:id/write`, `POST /:id/assets`, `POST /:id/duplicate`, versions, `GET /:id/sheet.svg`, `POST /:id/export` |
+| Brands | Same shape as characters (without generate) |
+| Libraries | `/api/styles` (+ `/resolve`), `/api/palettes`, `/api/templates`, `/api/catalog` |
+| Generation | `POST /api/generations`, `GET /api/generations`, `GET /:id`, `POST /:id/retry`, `POST /:id/cancel`, `GET /api/providers` |
+
+## Adding a provider
+
+Create `server/src/providers/<name>.js` exporting `{ id, name, docs, envKeys, models, isConfigured, run }`
+(see `providers/base.js`), check the provider's documentation for each capability you declare,
+and add it to the list in `providers/registry.js`. Workspaces pick it up automatically by task.

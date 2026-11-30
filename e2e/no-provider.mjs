@@ -1,0 +1,36 @@
+// Verifies the UI tells the user what is needed when no AI provider is connected.
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const base = process.argv[2] ?? 'http://localhost:4301';
+const shots = process.argv[3] ?? '/tmp';
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+await page.goto(base);
+await page.getByRole('button', { name: /Create an account/ }).click();
+await page.getByLabel('Name').fill('No Keys');
+await page.getByLabel('Email').fill(`nk${Date.now()}@test.dev`);
+await page.getByLabel('Password').fill('password123');
+await page.getByRole('button', { name: 'Create account' }).click();
+await page.getByText('No AI providers are connected yet').waitFor();
+await page.getByRole('button', { name: 'Create project' }).first().click();
+await page.getByPlaceholder('e.g. Nightfall franchise').fill('Keyless');
+await page.getByRole('button', { name: 'Create project' }).last().click();
+await page.getByRole('heading', { name: 'Keyless' }).waitFor();
+await page.locator('.sidebar').getByRole('link', { name: 'Character Design' }).click();
+await page.getByRole('button', { name: 'New character' }).click();
+await page.getByPlaceholder('e.g. Kai Ember').fill('Ash');
+await page.getByRole('button', { name: /Cyber ronin/ }).click();
+await page.getByRole('button', { name: 'Create character' }).click();
+await page.getByRole('img', { name: /dossier sheet/ }).waitFor();
+await page.getByRole('button', { name: /^Generate$/ }).click();
+await page.getByText('No AI provider connected').waitFor();
+const msg = await page.locator('.notice.warn').last().innerText();
+console.log('Shown to user:', msg.replace(/\n/g, ' | '));
+await page.waitForTimeout(3500);
+await page.screenshot({ path: `${shots}/09-no-provider.png` });
+const assets = await (await page.request.get(base + '/api/assets')).json();
+console.log('assets created:', assets.total);
+await browser.close();
+if (errors.length) { console.log(errors); process.exit(1); }

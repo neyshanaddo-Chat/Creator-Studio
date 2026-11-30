@@ -1,0 +1,12 @@
+/** The eight specialist workspaces. Status reflects what is actually built. */
+export const WORKSPACES = [
+  { id: 'character', name: 'Character Design', phase: 2, status: 'available', assetTypes: ['character', 'illustration', 'image'], exportFormats: ['png', 'jpeg', 'webp', 'json', 'svg', 'zip'] },
+  { id: 'graphic', name: 'Graphic Design', phase: 2, status: 'identity-only', assetTypes: ['logo', 'image', 'illustration', 'icon', 'template', 'background', 'texture', 'palette', 'font'], exportFormats: ['png', 'jpeg', 'webp', 'svg', 'json'] },
+  { id: 'website', name: 'Website Design', phase: 2, status: 'planned', assetTypes: ['source', 'ui-component', 'image'], exportFormats: ['html', 'zip'] },
+  { id: 'app', name: 'App Design', phase: 3, status: 'planned', assetTypes: ['ui-component', 'source', 'icon'], exportFormats: ['json', 'zip'] },
+  { id: 'music', name: 'Music Studio', phase: 3, status: 'planned', assetTypes: ['music', 'audio'], exportFormats: ['wav', 'mp3', 'flac', 'mid'] },
+  { id: 'video', name: 'Video Studio', phase: 3, status: 'planned', assetTypes: ['video', 'animation'], exportFormats: ['mp4', 'webm', 'gif'] },
+  { id: 'image', name: 'Image Studio', phase: 3, status: 'generation-only', assetTypes: ['image', 'background', 'texture'], exportFormats: ['png', 'jpeg', 'webp'] },
+  { id: 'marketing', name: 'Marketing Studio', phase: 3, status: 'planned', assetTypes: ['image', 'video', 'template', 'source'], exportFormats: ['png', 'pdf', 'zip'] },
+];
+export const WORKSPACE_IDS = WORKSPACES.map((w) => w.id);
