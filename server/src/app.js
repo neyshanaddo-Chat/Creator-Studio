@@ -17,6 +17,7 @@ import { designService } from './services/designs.js';
 import { websiteService } from './services/websites.js';
 import { appDesignService } from './services/appDesigns.js';
 import { musicService } from './services/music.js';
+import { videoService } from './services/videos.js';
 import { createRegistry } from './providers/registry.js';
 import { seedTemplates } from './catalog/templates.js';
 import { apiRouter } from './routes/index.js';
@@ -52,10 +53,12 @@ export function createServices({ env = process.env, dbFile, dataDir, providers, 
   generations.registerHandler('app-screen', (ownerId, g, result) => appDesigns.applyGeneratedScreen(ownerId, g, result));
   const music = musicService(db, { assets, generations });
   generations.registerHandler('music-attach', (ownerId, g, result, outputIds) => music.attachGenerated(ownerId, g, result, outputIds));
-  const exportsSvc = exportService(db, { assets, identities, projects, library, storage, versions, designs, websites, appDesigns, music });
+  const videos = videoService(db, { assets, generations, identities });
+  generations.registerHandler('video-attach', (ownerId, g, result, outputIds) => videos.attachGenerated(ownerId, g, result, outputIds));
+  const exportsSvc = exportService(db, { assets, identities, projects, library, storage, versions, designs, websites, appDesigns, music, videos });
   generations.recoverInterrupted();
   auth.purgeExpired();
-  return { db, storage, registry, versions, auth, projects, assets, identities, library, generations, designs, websites, appDesigns, music, exports: exportsSvc };
+  return { db, storage, registry, versions, auth, projects, assets, identities, library, generations, designs, websites, appDesigns, music, videos, exports: exportsSvc };
 }
 
 export function createApp(options = {}) {

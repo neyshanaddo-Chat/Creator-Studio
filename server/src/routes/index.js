@@ -147,11 +147,25 @@ export function apiRouter(s, { secureCookies }) {
   r.get('/assets/:id/file', ah(async (req, res) => {
     const { file, asset } = s.assets.fileFor(req.user.id, req.params.id, int(req.query.v, 0), { preview: bool(req.query.preview) });
     res.setHeader('Content-Type', file.mime);
-    res.setHeader('Content-Length', file.size);
-    res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
+    res.setHeader('Accept-Ranges', 'bytes');
+    // A numbered version never changes; the unversioned URL follows the current version.
+    res.setHeader('Cache-Control', req.query.v ? 'private, max-age=31536000, immutable' : 'private, no-cache');
+    res.setHeader('ETag', `"${file.id ?? file.storage_key}"`);
     res.setHeader('Content-Security-Policy', "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox");
+    if (req.fresh) return res.status(304).end();
     if (bool(req.query.download)) res.setHeader('Content-Disposition', `attachment; filename="${asset.name.replace(/[^\w.\- ]/g, '_')}"`);
-    s.storage.stream(file.storage_key).on('error', () => res.destroy()).pipe(res);
+    // Single byte ranges, so audio and video can seek.
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.get('Range') ?? '');
+    let range;
+    if (m && (m[1] || m[2])) {
+      const start = m[1] ? +m[1] : Math.max(0, file.size - +m[2]);
+      const end = m[1] && m[2] ? Math.min(+m[2], file.size - 1) : file.size - 1;
+      if (start > end || start >= file.size) { res.setHeader('Content-Range', `bytes */${file.size}`); return res.status(416).end(); }
+      range = { start, end };
+      res.status(206).setHeader('Content-Range', `bytes ${start}-${end}/${file.size}`);
+      res.setHeader('Content-Length', end - start + 1);
+    } else res.setHeader('Content-Length', file.size);
+    s.storage.stream(file.storage_key, range).on('error', () => res.destroy()).pipe(res);
   }));
   r.post('/assets/:id/export', json, ah(async (req, res) => {
     const b = validate(req.body ?? {}, { format: { type: 'string', max: 10 }, version: { type: 'number', min: 1 } });
@@ -360,6 +374,34 @@ export function apiRouter(s, { secureCookies }) {
     if (!['wav', 'stems'].includes(format)) throw badRequest('Rendered music uploads are wav or stems.');
     if (!Buffer.isBuffer(req.body) || !req.body.length) throw badRequest('No file was received.');
     res.status(201).json(await s.exports.recordMusicRender(req.user.id, req.params.id, { format, buffer: req.body }));
+  }));
+
+  // ---------- video studio ----------
+  const videoBody = { name: { type: 'string', max: 160 }, video: { type: 'object', required: true, maxBytes: 1_500_000 }, changes: { type: 'string', max: 300 } };
+  r.get('/videos', (req, res) => res.json(s.videos.list(req.user.id, { projectId: req.query.projectId })));
+  r.post('/videos', json, ah(async (req, res) => {
+    const b = validate(req.body, { ...videoBody, projectId: { type: 'string', required: true }, name: { type: 'string', required: true, min: 1, max: 160 } });
+    res.status(201).json(await s.videos.create(req.user.id, b));
+  }));
+  r.get('/videos/:id', (req, res) => res.json(s.videos.get(req.user.id, req.params.id)));
+  r.put('/videos/:id', json, ah(async (req, res) => {
+    const b = validate(req.body, videoBody);
+    if (b.name) s.assets.update(req.user.id, req.params.id, { name: b.name });
+    res.json(await s.videos.save(req.user.id, req.params.id, b));
+  }));
+  r.post('/videos/:id/generate', genLimiter, json, (req, res) => {
+    const b = validate(req.body ?? {}, { kind: { type: 'string', required: true, enum: ['storyboard', 'frame', 'clip', 'voice'] }, sceneId: { type: 'string', max: 40 }, brief: { type: 'string', max: 4000 }, sceneCount: { type: 'number', min: 1, max: 20 }, seconds: { type: 'number', min: 5, max: 600 }, durationSec: { type: 'number', min: 1, max: 60 }, voiceId: { type: 'string', max: 64 }, providerId: { type: 'string' }, modelId: { type: 'string' } });
+    res.status(202).json(s.videos.generate(req.user.id, req.params.id, b));
+  });
+  r.post('/videos/:id/export', json, ah(async (req, res) => {
+    const b = validate(req.body ?? {}, { format: { type: 'string', enum: ['json', 'srt', 'storyboard'] } });
+    res.status(201).json(await s.exports.exportVideo(req.user.id, req.params.id, b));
+  }));
+  r.post('/videos/:id/render-upload', uploadLimiter, raw, ah(async (req, res) => {
+    const format = String(req.query.format ?? '');
+    if (!['mp4', 'webm', 'gif'].includes(format)) throw badRequest('Rendered video uploads are mp4, webm or gif.');
+    if (!Buffer.isBuffer(req.body) || !req.body.length) throw badRequest('No file was received.');
+    res.status(201).json(await s.exports.recordVideoRender(req.user.id, req.params.id, { format, buffer: req.body }));
   }));
 
   // ---------- generic generation (Image Studio and future workspaces) ----------

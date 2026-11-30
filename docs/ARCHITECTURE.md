@@ -28,6 +28,7 @@ Every module has one job, and workspaces never talk to providers or storage dire
 | Website design | `shared/website.js`, `services/websites.js` | Component library, site documents as versioned assets, page generation, HTML and React source export |
 | App design | `shared/appdesign.js`, `services/appDesigns.js` | Component library with constraints, screens and reusable components as versioned assets, prototype links, flow graph, accessibility audit, screen generation, HTML/React/tokens export |
 | Music | `shared/music.js`, `services/music.js`, `client/src/lib/musicEngine.js`, `providers/elevenlabs.js` | Songs as versioned assets (tracks, patterns, sections, mix), music-theory pattern generator, MIDI export, Web Audio playback and offline rendering (WAV, stems), ElevenLabs music, sound effects and voice |
+| Video | `shared/video.js`, `services/videos.js`, `client/src/lib/videoEngine.js`, `client/src/lib/media/`, `providers/runway.js` | Storyboards, timeline clips, text overlays and audio as versioned assets; storyboard, frame, clip and voiceover generation; one canvas renderer for preview and export; MP4, WebM and GIF encoding in the browser; storyboard ZIP and SRT |
 | HTTP | `routes/index.js`, `lib/http.js` | Validation, rate limits, CSRF header, security headers, error mapping |
 
 ## Key decisions and trade-offs
@@ -63,6 +64,14 @@ same document. Pattern generation is deterministic music theory (scales, progres
 rhythms), not AI. Complete tracks, sound effects and voiceovers come from audio providers and are
 added as audio tracks; they are finished recordings, not editable parts.
 
+**Video is rendered in the browser too.** A video is a document of clips, overlays and sounds;
+one canvas renderer draws any moment of it for the preview and for export, and the same audio
+scheduler feeds the live AudioContext and the offline mixdown. Export encodes frame by frame with
+WebCodecs and muxes with small MP4, WebM and GIF writers in `client/src/lib/media/`, so there is
+no server-side ffmpeg dependency and no third-party media library. The server validates renders by
+content and keeps MP4 and WebM renders as versions of a linked `video` asset. A server render
+worker is the upgrade path for very long or high-resolution films.
+
 ## Security
 
 - Sessions: random 256-bit tokens, stored hashed, `HttpOnly`, `SameSite=Lax`, `Secure` in production.
@@ -88,6 +97,7 @@ The assistant will use the same REST endpoints the UI uses. The main ones:
 | Websites | `GET/POST /api/websites`, `GET/PUT /:id`, `GET /:id/pages/:path` (sandboxed preview), `POST /:id/generate` (brief, pageId), `POST /:id/export` (zip, react, json) |
 | App designs | `GET/POST /api/app-designs`, `GET/PUT /:id`, `GET /:id/audit`, `GET /:id/screens/:screenId` (sandboxed preview), `POST /:id/generate` (brief, screenId), `POST /:id/export` (zip, react, tokens, json) |
 | Music | `GET/POST /api/music`, `GET/PUT /:id`, `POST /:id/generate` (kind music, sfx or voice; brief, durationSec, instrumental, voiceId), `POST /:id/export` (mid with optional trackId, json), `POST /:id/render-upload?format=wav|stems` |
+| Videos | `GET/POST /api/videos`, `GET/PUT /:id`, `POST /:id/generate` (kind storyboard, frame, clip or voice; sceneId, brief, sceneCount, seconds, durationSec, voiceId), `POST /:id/export` (json, srt, storyboard), `POST /:id/render-upload?format=mp4|webm|gif` |
 | Libraries | `/api/styles` (+ `/resolve`), `/api/palettes`, `/api/templates`, `/api/catalog` |
 | Generation | `POST /api/generations`, `GET /api/generations`, `GET /:id`, `POST /:id/retry`, `POST /:id/cancel`, `GET /api/providers` |
 

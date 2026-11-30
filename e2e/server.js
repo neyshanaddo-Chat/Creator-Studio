@@ -1,5 +1,5 @@
 // E2E harness: real app + test-double provider (never used outside tests).
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createApp } from '../server/src/app.js';
@@ -25,11 +25,18 @@ const SCREEN = JSON.stringify({
     { type: 'button', name: 'Pay', x: 16, y: 760, w: 358, h: 52, constraint: { h: 'stretch', v: 'bottom' }, props: { label: 'Pay now' } },
   ],
 });
-const text = (req) => (/one web page as JSON/.test(req.prompt) ? PAGE : /screen as JSON/.test(req.prompt) ? SCREEN : 'A drafted backstory.');
+// Video storyboard answer.
+const STORYBOARD = JSON.stringify({ scenes: [
+  { title: 'Sunrise', description: 'Golden light over a quiet harbour', shot: 'wide', camera: 'crane', duration: 2, voiceover: 'Every morning starts here.' },
+  { title: 'Market', description: 'Hands passing a crate of oranges', shot: 'close-up', camera: 'handheld', duration: 2, voiceover: '' },
+  { title: 'Logo', description: 'Brand logo on a warm background', shot: 'medium', camera: 'static', duration: 2, voiceover: '' },
+] });
+const CLIP = readFileSync(new URL('./fixtures/clip.mp4', import.meta.url));
+const text = (req) => (/one web page as JSON/.test(req.prompt) ? PAGE : /screen as JSON/.test(req.prompt) ? SCREEN : /shot-by-shot storyboard/.test(req.prompt) ? STORYBOARD : 'A drafted backstory.');
 const { app } = createApp({
   env: { NODE_ENV: 'test', ...(withDouble ? { TEST_PROVIDER_KEY: '1' } : {}) },
   dataDir: mkdtempSync(join(tmpdir(), 'cs-e2e-')),
-  providers: withDouble ? [testProvider({ delay: 600, text })] : undefined,
+  providers: withDouble ? [testProvider({ delay: 600, text, video: CLIP })] : undefined,
   log: (l, m, e) => l === 'error' && console.error(m, e),
 });
 app.listen(Number(process.env.PORT || 4300), () => console.log('e2e server ready'));

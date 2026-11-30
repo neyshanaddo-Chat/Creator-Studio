@@ -23,6 +23,7 @@ const TYPES = [
   { mime: 'model/gltf-binary', ext: 'glb', kind: 'model', max: 500 * MB, test: (b) => ascii(b, 0, 4) === 'glTF' },
   { mime: 'application/zip', ext: 'zip', kind: 'archive', max: 1024 * MB, test: (b) => hex(b, 0, 4) === '504b0304' },
   { mime: 'image/svg+xml', ext: 'svg', kind: 'image', max: 5 * MB, test: (b) => /^\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*<svg[\s>]/i.test(text(b)) },
+  { mime: 'application/x-subrip', ext: 'srt', kind: 'document', max: 10 * MB, test: (b) => /^\uFEFF?\d+\r?\n\d{2}:\d{2}:\d{2},\d{3} --> \d{2}:\d{2}:\d{2},\d{3}/.test(text(b, 200)) },
   { mime: 'application/json', ext: 'json', kind: 'source', max: 20 * MB, test: (b) => { try { JSON.parse(text(b, Infinity)); return true; } catch { return false; } } },
 ];
 
@@ -36,7 +37,7 @@ export const MAX_UPLOAD_BYTES = 2048 * MB;
 export function detectFileType(buffer) {
   if (!buffer || buffer.length === 0) throw badRequest('The file is empty.');
   const t = TYPES.find((x) => x.test(buffer));
-  if (!t) throw badRequest('This file type is not supported. Supported: PNG, JPEG, WebP, GIF, SVG, WAV, MP3, FLAC, OGG, MIDI, MP4, WebM, PDF, fonts (TTF, OTF, WOFF), GLB, ZIP and JSON.');
+  if (!t) throw badRequest('This file type is not supported. Supported: PNG, JPEG, WebP, GIF, SVG, WAV, MP3, FLAC, OGG, MIDI, MP4, WebM, PDF, fonts (TTF, OTF, WOFF), GLB, ZIP, JSON and SRT captions.');
   if (buffer.length > t.max) throw badRequest(`This ${t.kind} file is ${(buffer.length / MB).toFixed(1)} MB; the limit is ${t.max / MB} MB.`);
   if (t.mime === 'image/svg+xml' && /<script|<foreignObject|\son\w+\s*=|javascript:/i.test(buffer.toString('utf8'))) {
     throw badRequest('SVG files with scripts or event handlers are not allowed.');
@@ -51,5 +52,5 @@ export function defaultAssetType(kind) {
 
 export const ASSET_TYPES = [
   'image', 'illustration', 'character', 'logo', 'font', 'audio', 'music', 'video', 'animation', 'icon',
-  'template', 'ui-component', 'background', 'palette', 'texture', '3d', 'source', 'design', 'website', 'app-design', 'music-project',
+  'template', 'ui-component', 'background', 'palette', 'texture', '3d', 'source', 'design', 'website', 'app-design', 'music-project', 'video-project',
 ];

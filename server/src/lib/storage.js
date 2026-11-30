@@ -3,7 +3,7 @@ import { createReadStream } from 'node:fs';
 import { join, dirname, resolve, sep } from 'node:path';
 
 /**
- * Storage driver interface: put(key, buffer), get(key), stream(key), exists(key), remove(key).
+ * Storage driver interface: put(key, buffer), get(key), stream(key, { start, end }?), exists(key), remove(key).
  * LocalDiskStorage writes under a root folder. An S3/R2 driver can implement the same methods.
  */
 export class LocalDiskStorage {
@@ -21,7 +21,7 @@ export class LocalDiskStorage {
     await writeFile(p, buffer);
   }
   async get(key) { return readFile(this.pathFor(key)); }
-  stream(key) { return createReadStream(this.pathFor(key)); }
+  stream(key, range) { return createReadStream(this.pathFor(key), range); }
   async exists(key) { try { await stat(this.pathFor(key)); return true; } catch { return false; } }
   async remove(key) { try { await unlink(this.pathFor(key)); } catch { /* already gone */ } }
 }

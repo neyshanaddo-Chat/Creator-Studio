@@ -1,8 +1,96 @@
 # Development log
 
+## Milestone 6: Video Studio (2026-11-30)
+
+**Current milestone:** Phase 3. App Design, Music and Video Studio are complete; Image Studio is next.
+
+### Completed features
+
+- Videos are assets of type `video-project` (workspace `video`) holding format (16:9, 9:16, 1:1,
+  4:5), frame rate, brief, brand, storyboard, picture clips, text overlays, audio and a master
+  bus as versioned source. Saving, generating and restoring each add a version.
+- Storyboards: scenes with title, description, shot type (8), camera move (9), length, a still
+  frame, an optional video clip, voiceover text and notes. Draft or redraft the whole storyboard
+  from the brief with the text provider (the brand's style and guidelines go into the prompt;
+  frames are kept for scenes with the same title). Per scene: generate a frame (image provider),
+  a clip (video provider, from the frame when there is one) or a voiceover (voice provider), or
+  pick any image or video from the library. Build the timeline from the storyboard; camera moves
+  map to motion, and optional scene titles become lower thirds.
+- Timeline editor: picture track of media (image or video), title cards and colour clips; text
+  and audio tracks; drag to move and resize, playhead and ruler, zoom and fit, split at the
+  playhead, reorder, undo and redo, keyboard play, save and delete.
+- Clips: length, trim, speed, clip sound, fill or fit, Ken Burns motion (7), brightness, contrast
+  and saturation, and 9 transitions (cut, dissolve, fade through black, slide left or up, wipe
+  left or down, zoom, circle reveal) that overlap the previous clip.
+- Text animation: 5 presets (title, subtitle, lower third, caption, kinetic), position, size, font,
+  weight, alignment, colour, background box, 7 in animations (fade, slide up, slide in, pop,
+  typewriter, focus) and 4 out animations.
+- Audio: music, voiceover and sound clips from the library (Music Studio mixdowns included) or
+  generated voiceovers, with start, trim, length, volume, fades and automatic ducking under
+  voiceover; video clips' own sound is mixed in and follows their transitions.
+- Preview: a canvas renderer shared with export, with Web Audio as the clock and video elements
+  kept in sync.
+- Exports rendered in the browser with WebCodecs and muxers written for this project (no
+  third-party code): MP4 (H.264, AAC where the browser has an AAC encoder, otherwise Opus), WebM
+  (VP9 and Opus) and animated GIF (median-cut palette, dithering), at 1080p, 720p or 480p. MP4
+  and WebM renders become versions of a linked "Video (render)" asset. Server exports: a
+  storyboard ZIP (printable HTML with frames, scenes.csv, captions), SRT captions from the text
+  overlays and editable JSON. Videos are included in project bundles.
+- Video provider: Runway (`RUNWAY_API_KEY`), checked against the API reference on 2026-11-30:
+  Gen-4.5 and Veo 3.1 / Veo 3.1 Fast through `/v1/text_to_video` and `/v1/image_to_video`,
+  polling `/v1/tasks/{id}` and storing the MP4 (Runway's links expire). OpenAI's Sora API was shut
+  down on 2026-09-24 and the Gemini API Veo 3.1 previews on 2026-10-22, so neither is used.
+- Shared fixes found on the way: asset files now support byte ranges (seeking in audio and video),
+  the unversioned file URL is no longer cached as immutable (it showed stale files after a new
+  version), and SRT is an accepted file type.
+
+### Files changed
+
+New: `shared/video.js`, `server/src/services/videos.js`, `server/src/providers/runway.js`,
+`server/test/video.test.js`, `client/src/lib/videoEngine.js`, `client/src/lib/media/mp4.js`,
+`client/src/lib/media/webm.js`, `client/src/lib/media/gif.js`, `client/src/pages/VideoStudio.jsx`,
+`e2e/video.mjs`, `e2e/fixtures/clip.mp4` (2-second test clip).
+Changed: app wiring and generation handler, provider registry, routes (`/api/videos`, ranges and
+caching on asset files), exports, file types, storage driver, workspace catalog, test helpers,
+e2e server, icons, App routes, workspace placeholder page, styles, `.env.example`, `npm run e2e`.
+
+### Tests performed
+
+- `npm test`: 34 server tests pass (3 new: the video model with timeline, transitions, text
+  animation, ducking, captions, storyboard parsing and templates; the workflow with storyboard,
+  frame, clip from frame and voiceover generation, music, exports, typed render uploads, the linked
+  render asset, byte ranges, project bundle and restore; invalid model output, no-provider
+  handling, the Runway request shape with mocked network, and ownership).
+- Encoders checked on their own: Chromium-encoded MP4, WebM and GIF files play and seek in the
+  browser and decode without errors in ffmpeg; frames match the source.
+- `e2e/video.mjs` in Chromium: draft a storyboard, generate a frame and a clip (test double
+  returning a real MP4), pick a library frame, build the timeline, preview renders, animated
+  title, circle transition and saturation, a library video clip, music with fades, timeline drag
+  with undo, playback, save a version, render MP4 (720p, plays, correct length, frames decode),
+  WebM (480p) and GIF (frame count checked), storyboard ZIP and SRT, render in the library,
+  restore, phone layout, no console errors. The rendered MP4 has H.264 video and Opus audio at a
+  normal level (ffprobe).
+- All earlier browser checks still pass.
+
+### Outstanding issues
+
+- Runway has only run against mocks and the test double; it needs a live check with `RUNWAY_API_KEY`.
+- Chromium builds without an AAC encoder write Opus audio in MP4, which QuickTime does not play;
+  Chrome, Edge and Safari have AAC. WebM is offered as well.
+- Export renders frame by frame in the tab, so long 1080p videos take a while; there is no
+  server-side render yet.
+- Text uses system and web-safe fonts in the renderer; brand Google fonts are not loaded into the
+  canvas yet. There are no keyframed animations beyond the presets.
+
+### Next actions
+
+1. Image Studio, then Marketing Studio.
+2. Live-test all providers once keys are supplied.
+
+
 ## Milestone 5: Music Studio (2026-11-30)
 
-**Current milestone:** Phase 3. App Design and Music Studio are complete; Video Studio is next.
+**Current milestone:** Phase 3. App Design and Music Studio are complete.
 
 ### Completed features
 
