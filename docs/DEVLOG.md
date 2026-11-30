@@ -1,5 +1,65 @@
 # Development log
 
+## Milestone 3: Website Design (2026-11-30)
+
+**Current milestone:** Phase 2 complete (Character Design, Graphic Design, Website Design). Phase 3 is next.
+
+### Completed features
+
+- Websites are assets of type `website` (workspace `website`) holding the whole site as versioned
+  source: theme, pages and sections. Saving, generating and restoring each add a version.
+- Component library of 13 section types (navigation, hero, features, stats, gallery, text,
+  testimonials, pricing, FAQ, call to action, contact, custom HTML, footer) with layout variants,
+  background and spacing options and anchors for in-page links. One spec drives the editor forms,
+  server validation and the AI prompt.
+- Editor: live preview in a sandboxed frame; click a section in the preview to edit it; add,
+  duplicate, reorder, hide and delete sections; edit fields including lists and images from the
+  asset library; multiple pages with names, file names, titles and descriptions; desktop, tablet
+  and mobile preview widths; code view with the generated HTML and CSS plus editable custom CSS;
+  theme (brand, light or dark, four colours, two fonts, radius, content width); undo and redo.
+- Generate a page from a brief through the text provider (Anthropic). The model must answer in
+  the component library's JSON; the result is validated, unknown or raw-HTML sections are dropped,
+  and it is saved as a new version. Malformed output fails with `invalid_output` and changes nothing.
+  Without a key the request is recorded as failed and names `ANTHROPIC_API_KEY`.
+- Exports: static site ZIP (one HTML file per page, styles.css, images, site.json, DESIGN.md),
+  React project ZIP (Vite, one component per page with the same markup and CSS), and JSON.
+  Websites are also included in project bundles.
+- Generation results can now be post-processed by purpose (`registerHandler`), which future
+  workspaces can reuse for structured text output.
+
+### Files changed
+
+New: `shared/website.js`, `server/src/services/websites.js`, `server/test/website.test.js`,
+`client/src/pages/WebsiteStudio.jsx`, `client/src/lib/useHistory.js`, `e2e/website.mjs`.
+Changed: generations (result handlers), exports (website exports, project bundles), routes
+(`/api/websites`), asset types, workspace catalog, e2e server (page answers from the test double),
+styles, App routes.
+
+### Tests performed
+
+- `npm test`: 24 server tests pass (4 new: model sanitising, unsafe links and HTML escaping, HTML
+  and JSX rendering and all templates; the full workflow with edits, two generations, preview,
+  three exports and restore; invalid model output and no-provider handling; ownership checks).
+- `e2e/website.mjs` in Chromium: create from a template with brand, select by clicking the preview,
+  live edits, place an image, add, reorder and hide sections, three device widths with no overflow
+  at 375px, dark mode and custom CSS, save a version, generate a page, download and inspect both
+  source exports, restore, list thumbnail, phone layout, no console errors.
+- All earlier checks still pass (`npm run e2e` runs four browser scripts).
+
+### Outstanding issues
+
+- Page generation has only been exercised with the test double; it needs a live check with
+  `ANTHROPIC_API_KEY`.
+- The contact form posts by email (`mailto:`) so exports work without a server; connect a form
+  backend for production use.
+- No drag-and-drop reordering yet (buttons only), and no per-section custom CSS classes.
+
+### Next actions
+
+1. Phase 3: App Design, then Music, Video, Image and Marketing studios on the shared infrastructure.
+2. Live-test all three providers once keys are supplied.
+
+
 ## Milestone 2: Graphic Design canvas (2026-11-30)
 
 **Current milestone:** Phase 2, second workspace complete. Website Design is next.

@@ -12,6 +12,7 @@ import CharacterStudio from './pages/CharacterStudio.jsx';
 import GraphicDesign from './pages/GraphicDesign.jsx';
 import ImageStudio from './pages/ImageStudio.jsx';
 import DesignEditor from './pages/DesignEditor.jsx';
+import WebsiteStudio from './pages/WebsiteStudio.jsx';
 import WorkspaceHome from './pages/WorkspaceHome.jsx';
 
 export default function App() {
@@ -31,6 +32,8 @@ export default function App() {
         <Route path="/studio/character/:characterId" element={<CharacterStudio />} />
         <Route path="/studio/graphic" element={<GraphicDesign />} />
         <Route path="/studio/graphic/design/:designId" element={<DesignEditor />} />
+        <Route path="/studio/website" element={<WebsiteStudio />} />
+        <Route path="/studio/website/:websiteId" element={<WebsiteStudio />} />
         <Route path="/studio/image" element={<ImageStudio />} />
         <Route path="/studio/:workspace" element={<WorkspaceHome />} />
         <Route path="*" element={<Navigate to="/" replace />} />

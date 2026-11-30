@@ -22,7 +22,7 @@ export function testProvider(behaviour = {}) {
       this.calls.push(req);
       if (behaviour.fail) throw new ProviderError(behaviour.fail, 'Simulated provider failure', { retryable: true });
       if (behaviour.delay) await new Promise((r, rej) => { const t = setTimeout(r, behaviour.delay); signal?.addEventListener('abort', () => { clearTimeout(t); rej(new ProviderError('timeout', 'aborted')); }); });
-      if (req.task === 'text') return { text: 'A drafted backstory.', usage: { input_tokens: 10, output_tokens: 20 }, cost: { amount: 0.0001, currency: 'USD', basis: 'test' } };
+      if (req.task === 'text') return { text: typeof behaviour.text === 'function' ? behaviour.text(req) : behaviour.text ?? 'A drafted backstory.', usage: { input_tokens: 10, output_tokens: 20 }, cost: { amount: 0.0001, currency: 'USD', basis: 'test' } };
       return { images: Array.from({ length: req.count ?? 1 }, (_, i) => ({ buffer: i % 2 ? PNG2 : PNG, mime: 'image/png' })), usage: { images: req.count ?? 1 } };
     },
   };
