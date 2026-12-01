@@ -56,13 +56,14 @@ export function generationService(db, { registry, assets, projects, identities, 
       }
       const result = await provider.run({
         task: g.task, model: g.model, prompt: g.compiledPrompt, negativePrompt: g.input.negativePrompt,
-        aspect: g.input.aspect, count: g.input.count, referenceImages, system: g.input.system, maxTokens: g.input.maxTokens,
-      }, { env, signal: AbortSignal.any([AbortSignal.timeout(timeoutMs), controller.signal]) });
+        aspect: g.input.aspect, count: g.input.count, referenceImages, system: g.input.system, maxTokens: g.input.maxTokens, options: g.input.options ?? {},
+      }, { env, signal: AbortSignal.any([AbortSignal.timeout(Math.min(900000, Math.max(timeoutMs, Number(g.input.timeoutMs) || 0))), controller.signal]) });
       // The job may have been cancelled, recovered or shut down while the provider was working.
       if (!stillProcessing()) return;
 
       const outputIds = [];
-      for (const [i, img] of (result.images ?? []).entries()) {
+      const outputs = [...(result.images ?? []), ...(result.audio ?? []), ...(result.video ?? [])];
+      for (const [i, img] of outputs.entries()) {
         const meta = { generationId: id, provider: g.provider, model: g.model, prompt: g.compiledPrompt, styleName: g.input.styleName ?? null };
         if (g.input.targetAssetId) {
           const a = await assets.addVersion(ownerId, g.input.targetAssetId, { buffer: img.buffer, changes: g.input.changeNote ?? `Generated variation (${g.input.styleName ?? g.model})`, isVariation: true, generationId: id });
@@ -70,14 +71,14 @@ export function generationService(db, { registry, assets, projects, identities, 
         } else {
           const { asset } = await assets.create(ownerId, {
             projectId: g.projectId, type: g.input.outputType ?? 'image', workspace: g.workspace,
-            name: `${g.input.outputName ?? 'Generated image'}${(result.images.length > 1) ? ` ${i + 1}` : ''}`,
-            tags: g.input.tags ?? [], metadata: meta, buffer: img.buffer, originalName: 'generated.png', changes: 'Generated', generationId: id,
+            name: `${g.input.outputName ?? 'Generated image'}${(outputs.length > 1) ? ` ${i + 1}` : ''}`,
+            tags: g.input.tags ?? [], metadata: meta, buffer: img.buffer, originalName: `generated.${{ 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'video/mp4': 'mp4', 'video/webm': 'webm' }[img.mime] ?? 'png'}`, changes: 'Generated', generationId: id,
           });
           outputIds.push(asset.id);
         }
       }
       if (g.input.purpose && handlers[g.input.purpose]) {
-        const ids = await handlers[g.input.purpose](ownerId, g, result);
+        const ids = await handlers[g.input.purpose](ownerId, g, result, [...outputIds]);
         if (!stillProcessing()) return;
         for (const aid of ids ?? []) if (!outputIds.includes(aid)) outputIds.push(aid);
       }

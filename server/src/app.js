@@ -15,6 +15,11 @@ import { generationService } from './services/generations.js';
 import { exportService } from './services/exports.js';
 import { designService } from './services/designs.js';
 import { websiteService } from './services/websites.js';
+import { appDesignService } from './services/appDesigns.js';
+import { musicService } from './services/music.js';
+import { videoService } from './services/videos.js';
+import { photoService } from './services/photos.js';
+import { campaignService } from './services/campaigns.js';
 import { createRegistry } from './providers/registry.js';
 import { seedTemplates } from './catalog/templates.js';
 import { apiRouter } from './routes/index.js';
@@ -46,10 +51,20 @@ export function createServices({ env = process.env, dbFile, dataDir, providers, 
   const designs = designService(db, { assets, identities });
   const websites = websiteService(db, { assets, identities, generations });
   generations.registerHandler('website-page', (ownerId, g, result) => websites.applyGeneratedPage(ownerId, g, result));
-  const exportsSvc = exportService(db, { assets, identities, projects, library, storage, versions, designs, websites });
+  const appDesigns = appDesignService(db, { assets, identities, generations });
+  generations.registerHandler('app-screen', (ownerId, g, result) => appDesigns.applyGeneratedScreen(ownerId, g, result));
+  const music = musicService(db, { assets, generations });
+  generations.registerHandler('music-attach', (ownerId, g, result, outputIds) => music.attachGenerated(ownerId, g, result, outputIds));
+  const videos = videoService(db, { assets, generations, identities });
+  generations.registerHandler('video-attach', (ownerId, g, result, outputIds) => videos.attachGenerated(ownerId, g, result, outputIds));
+  const photos = photoService(db, { assets, generations, identities });
+  generations.registerHandler('photo-attach', (ownerId, g, result, outputIds) => photos.attachGenerated(ownerId, g, result, outputIds));
+  const campaigns = campaignService(db, { assets, generations, identities, designs, websites, videos, music, photos });
+  generations.registerHandler('campaign-attach', (ownerId, g, result, outputIds) => campaigns.attachGenerated(ownerId, g, result, outputIds));
+  const exportsSvc = exportService(db, { assets, identities, projects, library, storage, versions, designs, websites, appDesigns, music, videos, photos, campaigns });
   generations.recoverInterrupted();
   auth.purgeExpired();
-  return { db, storage, registry, versions, auth, projects, assets, identities, library, generations, designs, websites, exports: exportsSvc };
+  return { db, storage, registry, versions, auth, projects, assets, identities, library, generations, designs, websites, appDesigns, music, videos, photos, campaigns, exports: exportsSvc };
 }
 
 export function createApp(options = {}) {

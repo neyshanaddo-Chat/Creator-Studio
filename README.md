@@ -9,8 +9,11 @@ set of creative identities, style library and AI provider layer.
 Phase 1 (shared foundation) and Phase 2 are complete and tested. **Character Design**
 **Graphic Design** (layered canvas with brand identities and PNG, JPEG, WebP, PDF, SVG exports)
 and **Website Design** (component-based pages, responsive preview, AI page generation, static HTML
-and React source export) work end to end. Image Studio has image generation.
-The other workspaces show their planned workflow and already store files in the shared library.
+and React source export) work end to end. In Phase 3, **App Design**, **Music Studio**, **Video
+Studio** and **Image Studio** (non-destructive layers, masks, blend modes, crop and straighten,
+colour grading, AI layers and AI edits, PNG/JPEG/WebP export) and **Marketing Studio** (campaign
+briefs, coordinated deliverables built from brand layouts, reusable templates, a content
+calendar and campaign bundles) are complete.
 See [docs/DEVLOG.md](docs/DEVLOG.md).
 
 ## Run it
@@ -33,16 +36,18 @@ that names the missing setting. Add any of these to `.env` and restart:
 
 | Setting | Provider | Enables |
 |---|---|---|
-| `OPENAI_API_KEY` | OpenAI Images (`gpt-image-1`) | Text-to-image and reference-image editing (used for character consistency) |
+| `OPENAI_API_KEY` | OpenAI Images (`gpt-image-2.5-sunburst`, `gpt-image-2.6-sunburst`) | Text-to-image and reference-image editing (used for character consistency) |
 | `STABILITY_API_KEY` | Stability AI (Stable Image Core / Ultra) | Text-to-image |
-| `ANTHROPIC_API_KEY` | Anthropic Claude | Drafting character personality and history; generating website pages |
+| `ANTHROPIC_API_KEY` | Anthropic Claude | Drafting character personality and history; generating website pages and app screens |
+| `ELEVENLABS_API_KEY` (+ `ELEVENLABS_VOICE_ID` for voiceovers) | ElevenLabs | Complete music tracks, sound effects and voiceovers in Music Studio and Video Studio |
+| `RUNWAY_API_KEY` | Runway (Gen-4.5, Veo 3.1) | Video clips from text or from a storyboard frame in Video Studio |
 
 Keys stay on the server and are never sent to the browser.
 
 ## Tests
 
 ```bash
-npm test                    # 24 server integration tests (auth, ownership, projects, assets,
+npm test                    # 34 server integration tests (auth, ownership, projects, assets,
                             # versions, identities, styles, generations, exports, persistence)
 npm run e2e:servers &       # then, in another shell:
 npm run e2e                 # browser workflow checks with Playwright

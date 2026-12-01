@@ -8,9 +8,12 @@ export const openaiImages = {
   name: 'OpenAI Images',
   docs: 'https://platform.openai.com/docs/guides/image-generation',
   envKeys: ['OPENAI_API_KEY'],
-  models: [{
-    id: 'gpt-image-1',
-    label: 'GPT Image 1',
+  // gpt-image-1 was shut down on 2026-10-23 (OpenAI deprecations page, checked 2026-11-30); the
+  // image generation guide's examples use gpt-image-2.5-sunburst, and GPT-Image-2.6 Sunburst is
+  // the newer model. Both take the same /v1/images/generations and /v1/images/edits requests.
+  models: ['gpt-image-2.5-sunburst', 'gpt-image-2.6-sunburst'].map((id) => ({
+    id,
+    label: id === 'gpt-image-2.5-sunburst' ? 'GPT-Image-2.5 Sunburst' : 'GPT-Image-2.6 Sunburst',
     tasks: ['text-to-image', 'image-edit'],
     inputFormats: ['text', 'image/png', 'image/jpeg', 'image/webp'],
     outputFormats: ['image/png'],
@@ -19,9 +22,9 @@ export const openaiImages = {
     editing: ['reference images (up to 16)', 'instruction-based edit'],
     pricing: 'Billed per token (text input, image input and image output). See https://openai.com/api/pricing',
     typicalSeconds: 30,
-    apiRequirements: 'OPENAI_API_KEY with Images access; some organisations must complete verification to use gpt-image-1.',
+    apiRequirements: 'OPENAI_API_KEY with Images access.',
     licensing: 'Per OpenAI terms, you own the outputs you create, subject to their usage policies.',
-  }],
+  })),
   isConfigured: (env) => !!env.OPENAI_API_KEY,
 
   async run(req, { env, signal }) {
@@ -33,7 +36,7 @@ export const openaiImages = {
       if (req.task === 'image-edit' || req.referenceImages?.length) {
         if (!req.referenceImages?.length) throw new ProviderError('invalid_input', 'Image editing needs at least one reference image.');
         const form = new FormData();
-        form.append('model', req.model || 'gpt-image-1');
+        form.append('model', req.model || 'gpt-image-2.5-sunburst');
         form.append('prompt', req.prompt);
         form.append('size', size);
         form.append('n', String(n));
@@ -42,7 +45,7 @@ export const openaiImages = {
       } else {
         res = await fetch('https://api.openai.com/v1/images/generations', {
           method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, signal,
-          body: JSON.stringify({ model: req.model || 'gpt-image-1', prompt: req.prompt, size, n }),
+          body: JSON.stringify({ model: req.model || 'gpt-image-2.5-sunburst', prompt: req.prompt, size, n }),
         });
       }
     } catch (err) { throw wrapNetworkError(this.name, err); }

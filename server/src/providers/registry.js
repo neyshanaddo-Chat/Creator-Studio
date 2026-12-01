@@ -2,13 +2,15 @@ import { AppError } from '../lib/util.js';
 import { openaiImages } from './openai-images.js';
 import { stability } from './stability.js';
 import { anthropicText } from './anthropic-text.js';
+import { elevenlabs } from './elevenlabs.js';
+import { runway } from './runway.js';
 
 /**
  * Capability-based provider registry. Workspaces ask for a task (e.g. text-to-image);
  * the registry picks a configured provider whose model profile supports it, or honours
  * a manual provider/model choice after checking the profile.
  */
-export function createRegistry(env, providers = [openaiImages, stability, anthropicText]) {
+export function createRegistry(env, providers = [openaiImages, stability, anthropicText, elevenlabs, runway]) {
   const list = [...providers];
 
   const profiles = () => list.map((p) => ({

@@ -12,7 +12,7 @@
     "build": "npm run build --workspace client",
     "start": "npm start --workspace server",
     "test": "npm test --workspace server",
-    "e2e": "node e2e/workflow.mjs http://localhost:4300 ./test-results && node e2e/design.mjs http://localhost:4300 ./test-results && node e2e/website.mjs http://localhost:4300 ./test-results && node e2e/no-provider.mjs http://localhost:4301 ./test-results",
+    "e2e": "node e2e/workflow.mjs http://localhost:4300 ./test-results && node e2e/design.mjs http://localhost:4300 ./test-results && node e2e/website.mjs http://localhost:4300 ./test-results && node e2e/appdesign.mjs http://localhost:4300 ./test-results && node e2e/music.mjs http://localhost:4300 ./test-results && node e2e/video.mjs http://localhost:4300 ./test-results && node e2e/photo.mjs http://localhost:4300 ./test-results && node e2e/marketing.mjs http://localhost:4300 ./test-results && node e2e/no-provider.mjs http://localhost:4301 ./test-results",
     "e2e:servers": "E2E_PROVIDER=1 PORT=4300 node --disable-warning=ExperimentalWarning e2e/server.js & PORT=4301 node --disable-warning=ExperimentalWarning e2e/server.js"
   },
   "engines": {

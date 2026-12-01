@@ -2,9 +2,10 @@
  * Common provider contract. Every provider module exports an object with:
  *   id, name, docs, envKeys[], models[] (capability profiles),
  *   isConfigured(env) -> boolean,
- *   run(request, { env, signal }) -> { images?: [{ buffer, mime }], text?: string, usage?, cost? }
+ *   run(request, { env, signal }) -> { images?: [{ buffer, mime }], audio?: [...], video?: [...], text?: string, usage?, cost? }
  *
- * request: { task, model, prompt, negativePrompt, aspect, count, referenceImages: [{ buffer, mime, name }], system, maxTokens }
+ * request: { task, model, prompt, negativePrompt, aspect, count, referenceImages: [{ buffer, mime, name }], system, maxTokens, options }
+ * options: task-specific settings such as { durationSec, instrumental, voiceId } for audio.
  * Providers throw ProviderError so failures reach the user with a clear, safe message.
  */
 export class ProviderError extends Error {

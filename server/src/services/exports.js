@@ -3,7 +3,7 @@ import { createZip } from '../lib/zip.js';
 import { renderCharacterSheet } from './characterSheet.js';
 import { jpegToPdf } from '../lib/pdf.js';
 
-const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'application/json': 'json', 'application/zip': 'zip', 'audio/wav': 'wav', 'audio/mpeg': 'mp3', 'audio/flac': 'flac', 'audio/midi': 'mid', 'video/mp4': 'mp4', 'video/webm': 'webm', 'application/pdf': 'pdf' };
+const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'application/json': 'json', 'application/zip': 'zip', 'audio/wav': 'wav', 'audio/mpeg': 'mp3', 'audio/flac': 'flac', 'audio/midi': 'mid', 'video/mp4': 'mp4', 'video/webm': 'webm', 'application/pdf': 'pdf', 'text/calendar': 'ics', 'text/csv': 'csv' };
 const safeName = (s) => String(s).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'export';
 
 /**
@@ -11,7 +11,7 @@ const safeName = (s) => String(s).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/
  * ZIP bundles. Raster format conversion (PNG to JPEG/WebP) runs in the browser and is uploaded
  * back through recordUpload so it appears in export history.
  */
-export function exportService(db, { assets, identities, projects, library, storage, versions, designs, websites }) {
+export function exportService(db, { assets, identities, projects, library, storage, versions, designs, websites, appDesigns, music, videos, photos, campaigns }) {
   const record = async (ownerId, { projectId, subjectType, subjectId, format, buffer, name }) => {
     const { file } = await assets.storeFile(ownerId, buffer, name);
     const id = newId('exp');
@@ -131,6 +131,58 @@ export function exportService(db, { assets, identities, projects, library, stora
       return record(ownerId, { projectId: a.projectId, subjectType: 'website', subjectId: a.id, format, buffer, name });
     },
 
+    /** App design export (HTML prototype, React project, design tokens or JSON), recorded in export history. */
+    async exportAppDesign(ownerId, appId, { format = 'zip' } = {}) {
+      const a = appDesigns.get(ownerId, appId);
+      const { name, buffer } = await appDesigns.exportFiles(ownerId, appId, { format });
+      return record(ownerId, { projectId: a.projectId, subjectType: 'app-design', subjectId: a.id, format, buffer, name });
+    },
+
+    /** Music exports: MIDI and JSON from the server; WAV mixdowns and stems rendered in the browser. */
+    async exportMusic(ownerId, songId, { format = 'mid', trackId } = {}) {
+      const a = music.get(ownerId, songId);
+      const { name, buffer } = music.exportFiles(ownerId, songId, { format, trackId });
+      return record(ownerId, { projectId: a.projectId, subjectType: 'music-project', subjectId: a.id, format, buffer, name });
+    },
+    async recordMusicRender(ownerId, songId, { format, buffer }) {
+      const { name, mixAssetId } = await music.recordRender(ownerId, songId, { format, buffer });
+      const a = music.get(ownerId, songId);
+      return { ...(await record(ownerId, { projectId: a.projectId, subjectType: 'music-project', subjectId: a.id, format, buffer, name })), mixAssetId };
+    },
+
+    async exportVideo(ownerId, videoId, { format = 'json' } = {}) {
+      const a = videos.get(ownerId, videoId);
+      const { name, buffer } = await videos.exportFiles(ownerId, videoId, { format });
+      return record(ownerId, { projectId: a.projectId, subjectType: 'video-project', subjectId: a.id, format, buffer, name });
+    },
+    async recordVideoRender(ownerId, videoId, { format, buffer }) {
+      const { name, renderAssetId } = await videos.recordRender(ownerId, videoId, { format, buffer });
+      const a = videos.get(ownerId, videoId);
+      return { ...(await record(ownerId, { projectId: a.projectId, subjectType: 'video-project', subjectId: a.id, format, buffer, name })), renderAssetId };
+    },
+
+    exportPhoto(ownerId, photoId, { format = 'json' } = {}) {
+      const a = photos.get(ownerId, photoId);
+      const { name, buffer } = photos.exportFiles(ownerId, photoId, { format });
+      return record(ownerId, { projectId: a.projectId, subjectType: 'photo-edit', subjectId: a.id, format, buffer, name });
+    },
+    async recordPhotoRender(ownerId, photoId, { format, buffer }) {
+      const { name, renderAssetId } = await photos.recordRender(ownerId, photoId, { format, buffer });
+      const a = photos.get(ownerId, photoId);
+      return { ...(await record(ownerId, { projectId: a.projectId, subjectType: 'photo-edit', subjectId: a.id, format, buffer, name })), renderAssetId };
+    },
+
+    async exportCampaign(ownerId, campaignId, { format = 'bundle' } = {}) {
+      const a = campaigns.get(ownerId, campaignId);
+      const { name, buffer } = await campaigns.exportFiles(ownerId, campaignId, { format });
+      return record(ownerId, { projectId: a.projectId, subjectType: 'campaign', subjectId: a.id, format, buffer, name });
+    },
+    async recordCampaignRender(ownerId, campaignId, { deliverableId, format, buffer }) {
+      const { name, buffer: out, renderAssetId } = await campaigns.recordRender(ownerId, campaignId, { deliverableId, format, buffer });
+      const a = campaigns.get(ownerId, campaignId);
+      return { ...(await record(ownerId, { projectId: a.projectId, subjectType: 'campaign', subjectId: a.id, format, buffer: out, name })), renderAssetId: renderAssetId ?? null };
+    },
+
     /** Full project bundle: metadata, identities, and every asset's current file and source. */
     async exportProject(ownerId, projectId) {
       const p = projects.require(ownerId, projectId);
@@ -157,6 +209,26 @@ export function exportService(db, { assets, identities, projects, library, stora
       for (const a of list.filter((x) => x.type === 'website')) {
         const { buffer } = await websites.exportFiles(ownerId, a.id, { format: 'zip' });
         entries.push({ name: `${base}/websites/${safeName(a.name)}-${a.id}-site.zip`, data: buffer });
+      }
+      for (const a of list.filter((x) => x.type === 'app-design')) {
+        const { buffer } = await appDesigns.exportFiles(ownerId, a.id, { format: 'zip' });
+        entries.push({ name: `${base}/apps/${safeName(a.name)}-${a.id}-prototype.zip`, data: buffer });
+      }
+      for (const a of list.filter((x) => x.type === 'music-project')) {
+        const { buffer } = music.exportFiles(ownerId, a.id, { format: 'mid' });
+        entries.push({ name: `${base}/music/${safeName(a.name)}-${a.id}.mid`, data: buffer });
+      }
+      for (const a of list.filter((x) => x.type === 'video-project')) {
+        const { buffer } = await videos.exportFiles(ownerId, a.id, { format: 'json' });
+        entries.push({ name: `${base}/video/${safeName(a.name)}-${a.id}.json`, data: buffer });
+      }
+      for (const a of list.filter((x) => x.type === 'photo-edit')) {
+        const { buffer } = photos.exportFiles(ownerId, a.id, { format: 'json' });
+        entries.push({ name: `${base}/image/${safeName(a.name)}-${a.id}.json`, data: buffer });
+      }
+      for (const a of list.filter((x) => x.type === 'campaign')) {
+        const { buffer } = await campaigns.exportFiles(ownerId, a.id, { format: 'json' });
+        entries.push({ name: `${base}/marketing/${safeName(a.name)}-${a.id}.json`, data: buffer });
       }
       for (const ch of chars) {
         const { sheet } = await characterBundle(ownerId, ch);

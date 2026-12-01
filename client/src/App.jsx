@@ -14,6 +14,10 @@ import ImageStudio from './pages/ImageStudio.jsx';
 import DesignEditor from './pages/DesignEditor.jsx';
 import WebsiteStudio from './pages/WebsiteStudio.jsx';
 import WorkspaceHome from './pages/WorkspaceHome.jsx';
+import AppStudio from './pages/AppStudio.jsx';
+import MusicStudio from './pages/MusicStudio.jsx';
+import VideoStudio from './pages/VideoStudio.jsx';
+import MarketingStudio from './pages/MarketingStudio.jsx';
 
 export default function App() {
   const { user } = useApp();
@@ -34,7 +38,16 @@ export default function App() {
         <Route path="/studio/graphic/design/:designId" element={<DesignEditor />} />
         <Route path="/studio/website" element={<WebsiteStudio />} />
         <Route path="/studio/website/:websiteId" element={<WebsiteStudio />} />
+        <Route path="/studio/app" element={<AppStudio />} />
+        <Route path="/studio/app/:appId" element={<AppStudio />} />
+        <Route path="/studio/music" element={<MusicStudio />} />
+        <Route path="/studio/music/:songId" element={<MusicStudio />} />
+        <Route path="/studio/video" element={<VideoStudio />} />
+        <Route path="/studio/video/:videoId" element={<VideoStudio />} />
         <Route path="/studio/image" element={<ImageStudio />} />
+        <Route path="/studio/image/:photoId" element={<ImageStudio />} />
+        <Route path="/studio/marketing" element={<MarketingStudio />} />
+        <Route path="/studio/marketing/:campaignId" element={<MarketingStudio />} />
         <Route path="/studio/:workspace" element={<WorkspaceHome />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

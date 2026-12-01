@@ -8,6 +8,18 @@ import { ProviderError } from '../src/providers/base.js';
 export const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 export const PNG2 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
+// Minimal MP3-tagged buffer (ID3 header) and a valid 0.01 s silent WAV.
+export const MP3 = Buffer.concat([Buffer.from('ID3'), Buffer.alloc(64)]);
+// Minimal MP4 header (ftyp box), enough for type detection.
+export const MP4 = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypisom'), Buffer.alloc(12)]);
+export function wav(samples = 441) {
+  const b = Buffer.alloc(44 + samples * 2);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + samples * 2, 4); b.write('WAVE', 8); b.write('fmt ', 12); b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(44100, 24); b.writeUInt32LE(88200, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34);
+  b.write('data', 36); b.writeUInt32LE(samples * 2, 40);
+  return b;
+}
+
 /**
  * Test-only provider double. It is never registered by the real app; tests inject it to
  * exercise the orchestration, storage and linking path without calling an external API.
@@ -15,13 +27,15 @@ export const PNG2 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAA
 export function testProvider(behaviour = {}) {
   return {
     id: 'test-double', name: 'Test double', docs: '', envKeys: ['TEST_PROVIDER_KEY'],
-    models: [{ id: 'double-1', label: 'Double', tasks: ['text-to-image', 'image-edit', 'text'] }],
+    models: [{ id: 'double-1', label: 'Double', tasks: ['text-to-image', 'image-edit', 'text', 'music', 'audio', 'voice', 'video'] }],
     isConfigured: (env) => !!env.TEST_PROVIDER_KEY,
     calls: [],
     async run(req, { signal } = {}) {
       this.calls.push(req);
       if (behaviour.fail) throw new ProviderError(behaviour.fail, 'Simulated provider failure', { retryable: true });
       if (behaviour.delay) await new Promise((r, rej) => { const t = setTimeout(r, behaviour.delay); signal?.addEventListener('abort', () => { clearTimeout(t); rej(new ProviderError('timeout', 'aborted')); }); });
+      if (['music', 'audio', 'voice'].includes(req.task)) return { audio: [{ buffer: Buffer.concat([MP3, Buffer.from(req.prompt.slice(0, 20))]), mime: 'audio/mpeg' }], usage: { seconds: req.options?.durationSec ?? null } };
+      if (req.task === 'video') return { video: [{ buffer: behaviour.video ?? MP4, mime: 'video/mp4' }], usage: { seconds: req.options?.durationSec ?? null, referenceImages: req.referenceImages.length } };
       if (req.task === 'text') return { text: typeof behaviour.text === 'function' ? behaviour.text(req) : behaviour.text ?? 'A drafted backstory.', usage: { input_tokens: 10, output_tokens: 20 }, cost: { amount: 0.0001, currency: 'USD', basis: 'test' } };
       return { images: Array.from({ length: req.count ?? 1 }, (_, i) => ({ buffer: i % 2 ? PNG2 : PNG, mime: 'image/png' })), usage: { images: req.count ?? 1 } };
     },
