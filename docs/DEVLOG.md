@@ -1,5 +1,62 @@
 # Development log
 
+## Milestone 9: Game Studio with a Roblox build (2026-12-14)
+
+**Current milestone:** Game Studio added at Neyshan's request (not one of the original eight
+workspaces), with a specific Roblox build inside it. Built on its own branch, `claude/game-studio`.
+
+### Completed features
+
+- Games are assets of type `game-project` (workspace `game`): platform (Roblox or web), genre
+  (obby, platformer, coin collector), a design document (pitch, core loop, controls, win and lose
+  conditions, audience, progression, notes), a theme, physics and tile levels, as versioned source.
+- Level editor: 10 tiles (ground, block, hazard, coin, spawn, checkpoint, goal, patrolling enemy,
+  jump pad, eraser), click and drag painting with one undo step per stroke, resize, zoom, reorder,
+  duplicate. Four templates: Roblox obby (two stages), Roblox coin run, web platformer, blank.
+- Physics are in Roblox units (1 tile = 4 studs, gravity 196.2, walk speed 16, jump power 50 by
+  default), so jump reach is shown in tiles and the play test matches the Roblox build.
+- Level checks: missing spawn or goal, blocked spawn, and an estimated reach map ("show where
+  players can stand"). "Prove it's beatable" runs a search with the real simulation; a found
+  route is drawn on the level and can be replayed exactly in the play test ("Watch the bot").
+- Play test in the browser (keyboard and touch), with coins, hazards, enemies, checkpoints, jump
+  pads, lives in web mode and level-to-level progression.
+- **Roblox build:** levels become anchored parts (cells merged into rectangles, levels side by
+  side along X) tagged for CollectionService, with attributes the scripts read. Ten switchable
+  game systems generate Luau scripts: leaderstats and DataStore saving, checkpoints and stage
+  respawn, coins, kill parts, patrolling enemies (TweenService), jump pads (client-side, since
+  players own their character physics), goals and wins, an on-screen HUD with a RemoteEvent for
+  messages, a side-scrolling camera and invisible side walls. A Config module carries the
+  settings. Custom Luau scripts can be written by hand or by AI; every script gets a basic syntax
+  check (blocks, strings, brackets), and AI scripts that fail it are rejected.
+- Roblox map preview (3/4 view of every part), material choice, coin value and respawn, track
+  depth, respawn time, and a 512×512 game icon (generated or from the library).
+- AI (text provider): design a game from a brief (fills empty design fields, adds levels), draw a
+  level from a description, write a Luau script that knows the place's tags, stats and settings.
+  Levels must use known tiles with one spawn and a goal; bad output fails with `invalid_output`
+  and changes nothing.
+- Exports: Roblox project ZIP (Rojo 7 `default.project.json`, `.luau` scripts, the map as a
+  `.model.json`, a ready-built `.rbxlx`, README with Studio and publishing steps, the design
+  document and the icon), the `.rbxlx` place file alone, a playable web game (one `index.html`
+  running the same runtime as the play test, with touch buttons) and editable JSON. Games are in
+  project bundles. Exports are refused while the checks show errors.
+
+### How it was verified
+
+- Rojo 7.7.1 and the Luau compiler were downloaded into the development container. Every template
+  builds with `rojo build`, every generated script compiles with `luau-compile`, and the `.rbxlx`
+  writer's output matched Rojo's own build of the same project instance for instance and property
+  for property. `server/test/game.test.js` repeats the Rojo build when `ROJO_BIN` is set.
+- Every template level is finished by the bot in tests; a walled-off level is not.
+- `e2e/game.mjs` covers templates, painting, undo, the bot proof and replay, keyboard play, AI
+  design/level/script, systems toggling scripts, syntax errors blocking export, all exports, the
+  exported web game running on its own, version restore and the phone layout.
+
+### Not yet verified
+
+- The place has not been opened in Roblox Studio itself (no Studio in the container); the format
+  is checked against Rojo instead. DataStore saving needs a published place to test.
+- AI design, level and script generation have only run against the test double.
+
 ## Milestone 8: Marketing Studio (2026-11-30)
 
 **Current milestone:** Phase 3 is complete. All eight workspaces have working editors.

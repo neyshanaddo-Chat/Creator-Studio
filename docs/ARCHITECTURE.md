@@ -30,6 +30,7 @@ Every module has one job, and workspaces never talk to providers or storage dire
 | Music | `shared/music.js`, `services/music.js`, `client/src/lib/musicEngine.js`, `providers/elevenlabs.js` | Songs as versioned assets (tracks, patterns, sections, mix), music-theory pattern generator, MIDI export, Web Audio playback and offline rendering (WAV, stems), ElevenLabs music, sound effects and voice |
 | Video | `shared/video.js`, `services/videos.js`, `client/src/lib/videoEngine.js`, `client/src/lib/media/`, `providers/runway.js` | Storyboards, timeline clips, text overlays and audio as versioned assets; storyboard, frame, clip and voiceover generation; one canvas renderer for preview and export; MP4, WebM and GIF encoding in the browser; storyboard ZIP and SRT |
 | Image | `shared/photo.js`, `services/photos.js`, `lib/imagesize.js`, `client/src/lib/photoEngine.js` | Non-destructive photo edits as versioned assets: layers, masks, blend modes, crop, colour; AI layers and AI edits; one canvas renderer for preview and PNG/JPEG/WebP export |
+| Game | `shared/game.js`, `shared/gameRuntime.js`, `shared/roblox.js`, `services/games.js` | Games as versioned assets: design, theme, physics, tile levels, Roblox systems and custom Luau scripts; shared play-test runtime and solver; Roblox parts, Luau, Rojo project and `.rbxlx` writer; web, Roblox and JSON exports |
 | Marketing | `shared/marketing.js`, `shared/brand.js`, `services/campaigns.js` | Campaigns as versioned assets: brief, deliverables, schedule; plan, copy and key visual generation; campaign layouts built as Graphic Design documents; linked work in other workspaces; calendar, bundle, ICS and CSV exports |
 | HTTP | `routes/index.js`, `lib/http.js` | Validation, rate limits, CSRF header, security headers, error mapping |
 
@@ -73,6 +74,12 @@ WebCodecs and muxes with small MP4, WebM and GIF writers in `client/src/lib/medi
 no server-side ffmpeg dependency and no third-party media library. The server validates renders by
 content and keeps MP4 and WebM renders as versions of a linked `video` asset. A server render
 worker is the upgrade path for very long or high-resolution films.
+
+**One level, three builds.** Game levels are text rows of tiles in Roblox units (1 tile = 4
+studs). The same rows drive the browser play test (`shared/gameRuntime.js`, which has no imports so
+the web export can inline it), the solver that proves a level can be finished, and the Roblox build
+(`shared/roblox.js`): parts with CollectionService tags and attributes, generated Luau systems that
+act on those tags, a Rojo project and an `.rbxlx` written to match what Rojo builds.
 
 **A campaign is a hub, not a copy.** Marketing Studio does not have its own canvas. Visual
 deliverables are built as ordinary Graphic Design documents with brand roles, and landing pages,
