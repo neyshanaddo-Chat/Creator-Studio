@@ -14,6 +14,7 @@ export const WORKSPACE_NAV = [
   { id: 'video', label: 'Video Studio', icon: 'video' },
   { id: 'image', label: 'Image Studio', icon: 'image' },
   { id: 'marketing', label: 'Marketing Studio', icon: 'marketing' },
+  { id: 'game', label: 'Game Studio', icon: 'game' },
 ];
 
 const STATUS_PILL = { available: null, 'identity-only': 'Brands', 'generation-only': 'Generate', planned: 'Soon' };

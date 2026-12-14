@@ -38,8 +38,13 @@ const PLAN = JSON.stringify({ deliverables: [
   { format: 'email', name: 'Aurora email', day: 1, headline: 'Aurora has landed', body: 'Hello, our new lamp is here.' },
 ] });
 const COPY = (req) => JSON.stringify({ deliverables: [...req.prompt.matchAll(/- id (\S+):/g)].map((m, i) => ({ id: m[1], headline: `Generated headline ${i + 1}`, body: 'Generated supporting line.', cta: 'Shop now', caption: 'Generated caption', hashtags: ['launch'] })) });
+// Game Studio answers: a design with one level, a level and a Luau script.
+const GAME_LEVEL = ['..............................', '..............................', '..............................', '..............................', '..............................', '..............................', '...........o..................', '..........===......o.o........', '..S......................E..G.', '##############################', '##############################'];
+const GAME_DESIGN = JSON.stringify({ title: 'Candy Climb', pitch: 'Hop across candy.', design: { coreLoop: 'Jump, collect, reach the flag.', controls: 'WASD and Space' }, levels: [{ name: 'Candy start', rows: GAME_LEVEL }] });
+const GAME_NEW_LEVEL = JSON.stringify({ name: 'Bonus room', rows: GAME_LEVEL.map((r, i) => (i === 6 ? r.replace('o', 'J') : r)) });
+const GAME_SCRIPT = JSON.stringify({ name: 'SpeedBoost', description: 'Speed boost at checkpoints.', source: 'local Players = game:GetService("Players")\n\nPlayers.PlayerAdded:Connect(function(player)\n\tplayer.CharacterAdded:Connect(function(character)\n\t\tlocal humanoid = character:WaitForChild("Humanoid")\n\t\thumanoid.WalkSpeed = 20\n\tend)\nend)\n' });
 const CLIP = readFileSync(new URL('./fixtures/clip.mp4', import.meta.url));
-const text = (req) => (/^Plan a coordinated marketing/.test(req.prompt) ? PLAN : /^Write marketing copy/.test(req.prompt) ? COPY(req) : /one web page as JSON/.test(req.prompt) ? PAGE : /screen as JSON/.test(req.prompt) ? SCREEN : /shot-by-shot storyboard/.test(req.prompt) ? STORYBOARD : 'A drafted backstory.');
+const text = (req) => (/^Design a (Roblox|Web)/.test(req.prompt) ? GAME_DESIGN : /^Draw one new level/.test(req.prompt) ? GAME_NEW_LEVEL : /^Write a Roblox/.test(req.prompt) ? GAME_SCRIPT : /^Plan a coordinated marketing/.test(req.prompt) ? PLAN : /^Write marketing copy/.test(req.prompt) ? COPY(req) : /one web page as JSON/.test(req.prompt) ? PAGE : /screen as JSON/.test(req.prompt) ? SCREEN : /shot-by-shot storyboard/.test(req.prompt) ? STORYBOARD : 'A drafted backstory.');
 const { app } = createApp({
   env: { NODE_ENV: 'test', ...(withDouble ? { TEST_PROVIDER_KEY: '1' } : {}) },
   dataDir: mkdtempSync(join(tmpdir(), 'cs-e2e-')),

@@ -13,7 +13,9 @@ and React source export) work end to end. In Phase 3, **App Design**, **Music St
 Studio** and **Image Studio** (non-destructive layers, masks, blend modes, crop and straighten,
 colour grading, AI layers and AI edits, PNG/JPEG/WebP export) and **Marketing Studio** (campaign
 briefs, coordinated deliverables built from brand layouts, reusable templates, a content
-calendar and campaign bundles) are complete.
+calendar and campaign bundles) are complete. **Game Studio** (Phase 4) adds a level editor, a
+browser play test with a "prove it's beatable" bot, and a Roblox build: Luau game systems, a Rojo
+project and a ready-to-open `.rbxlx` place file, plus a standalone web game export.
 See [docs/DEVLOG.md](docs/DEVLOG.md).
 
 ## Run it

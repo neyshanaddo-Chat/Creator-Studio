@@ -3,7 +3,7 @@ import { createZip } from '../lib/zip.js';
 import { renderCharacterSheet } from './characterSheet.js';
 import { jpegToPdf } from '../lib/pdf.js';
 
-const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'application/json': 'json', 'application/zip': 'zip', 'audio/wav': 'wav', 'audio/mpeg': 'mp3', 'audio/flac': 'flac', 'audio/midi': 'mid', 'video/mp4': 'mp4', 'video/webm': 'webm', 'application/pdf': 'pdf', 'text/calendar': 'ics', 'text/csv': 'csv' };
+const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'image/svg+xml': 'svg', 'application/json': 'json', 'application/zip': 'zip', 'audio/wav': 'wav', 'audio/mpeg': 'mp3', 'audio/flac': 'flac', 'audio/midi': 'mid', 'video/mp4': 'mp4', 'video/webm': 'webm', 'application/pdf': 'pdf', 'text/calendar': 'ics', 'text/csv': 'csv', 'application/x-roblox-place': 'rbxlx' };
 const safeName = (s) => String(s).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'export';
 
 /**
@@ -11,7 +11,7 @@ const safeName = (s) => String(s).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/
  * ZIP bundles. Raster format conversion (PNG to JPEG/WebP) runs in the browser and is uploaded
  * back through recordUpload so it appears in export history.
  */
-export function exportService(db, { assets, identities, projects, library, storage, versions, designs, websites, appDesigns, music, videos, photos, campaigns }) {
+export function exportService(db, { assets, identities, projects, library, storage, versions, designs, websites, appDesigns, music, videos, photos, campaigns, games }) {
   const record = async (ownerId, { projectId, subjectType, subjectId, format, buffer, name }) => {
     const { file } = await assets.storeFile(ownerId, buffer, name);
     const id = newId('exp');
@@ -183,6 +183,13 @@ export function exportService(db, { assets, identities, projects, library, stora
       return { ...(await record(ownerId, { projectId: a.projectId, subjectType: 'campaign', subjectId: a.id, format, buffer: out, name })), renderAssetId: renderAssetId ?? null };
     },
 
+    /** Game exports: Rojo project ZIP, .rbxlx place, web game ZIP and JSON. */
+    async exportGame(ownerId, gameId, { format = 'rojo' } = {}) {
+      const a = games.get(ownerId, gameId);
+      const { name, buffer } = await games.exportFiles(ownerId, gameId, { format });
+      return record(ownerId, { projectId: a.projectId, subjectType: 'game-project', subjectId: a.id, format, buffer, name });
+    },
+
     /** Full project bundle: metadata, identities, and every asset's current file and source. */
     async exportProject(ownerId, projectId) {
       const p = projects.require(ownerId, projectId);
@@ -229,6 +236,10 @@ export function exportService(db, { assets, identities, projects, library, stora
       for (const a of list.filter((x) => x.type === 'campaign')) {
         const { buffer } = await campaigns.exportFiles(ownerId, a.id, { format: 'json' });
         entries.push({ name: `${base}/marketing/${safeName(a.name)}-${a.id}.json`, data: buffer });
+      }
+      for (const a of list.filter((x) => x.type === 'game-project')) {
+        const { buffer } = await games.exportFiles(ownerId, a.id, { format: 'json' });
+        entries.push({ name: `${base}/games/${safeName(a.name)}-${a.id}.json`, data: buffer });
       }
       for (const ch of chars) {
         const { sheet } = await characterBundle(ownerId, ch);

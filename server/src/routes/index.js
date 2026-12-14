@@ -469,6 +469,30 @@ export function apiRouter(s, { secureCookies }) {
     res.status(201).json(await s.exports.recordCampaignRender(req.user.id, req.params.id, { deliverableId, format, buffer: req.body }));
   }));
 
+  // ---------- game studio ----------
+  const gameBody = { name: { type: 'string', max: 160 }, game: { type: 'object', required: true, maxBytes: 3_000_000 }, changes: { type: 'string', max: 300 } };
+  r.get('/games', (req, res) => res.json(s.games.list(req.user.id, { projectId: req.query.projectId })));
+  r.post('/games', json, ah(async (req, res) => {
+    const b = validate(req.body, { ...gameBody, projectId: { type: 'string', required: true }, name: { type: 'string', required: true, min: 1, max: 160 } });
+    res.status(201).json(await s.games.create(req.user.id, b));
+  }));
+  r.get('/games/:id', (req, res) => res.json(s.games.get(req.user.id, req.params.id)));
+  r.get('/games/:id/build', (req, res) => res.json(s.games.build(req.user.id, req.params.id)));
+  r.put('/games/:id', json, ah(async (req, res) => {
+    const b = validate(req.body, gameBody);
+    s.games.get(req.user.id, req.params.id);
+    if (b.name) s.assets.update(req.user.id, req.params.id, { name: b.name });
+    res.json(await s.games.save(req.user.id, req.params.id, b));
+  }));
+  r.post('/games/:id/generate', genLimiter, json, (req, res) => {
+    const b = validate(req.body ?? {}, { kind: { type: 'string', required: true, enum: ['design', 'level', 'script', 'icon'] }, brief: { type: 'string', max: 4000 }, levels: { type: 'number', min: 1, max: 4 }, scriptKind: { type: 'string', enum: ['server', 'client', 'module'] }, providerId: { type: 'string' }, modelId: { type: 'string' } });
+    res.status(202).json(s.games.generate(req.user.id, req.params.id, b));
+  });
+  r.post('/games/:id/export', json, ah(async (req, res) => {
+    const b = validate(req.body ?? {}, { format: { type: 'string', enum: ['rojo', 'rbxlx', 'web', 'json'] } });
+    res.status(201).json(await s.exports.exportGame(req.user.id, req.params.id, b));
+  }));
+
   // ---------- generic generation (Image Studio and future workspaces) ----------
   r.post('/generations', genLimiter, json, (req, res) => {
     const u = req.user.id;

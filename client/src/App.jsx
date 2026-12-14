@@ -18,6 +18,7 @@ import AppStudio from './pages/AppStudio.jsx';
 import MusicStudio from './pages/MusicStudio.jsx';
 import VideoStudio from './pages/VideoStudio.jsx';
 import MarketingStudio from './pages/MarketingStudio.jsx';
+import GameStudio from './pages/GameStudio.jsx';
 
 export default function App() {
   const { user } = useApp();
@@ -48,6 +49,8 @@ export default function App() {
         <Route path="/studio/image/:photoId" element={<ImageStudio />} />
         <Route path="/studio/marketing" element={<MarketingStudio />} />
         <Route path="/studio/marketing/:campaignId" element={<MarketingStudio />} />
+        <Route path="/studio/game" element={<GameStudio />} />
+        <Route path="/studio/game/:gameId" element={<GameStudio />} />
         <Route path="/studio/:workspace" element={<WorkspaceHome />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
